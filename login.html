@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in — Athenaeum Library</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;550;600;650;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{--blue:#244c8f;--blue-d:#1b3a6e;--line:#d0d5dd;--text:#101828;--muted:#667085;--red:#b42318}
+html,body{height:100%;margin:0}
+body{font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--text);background:#fff;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;display:block}
+.wrap{min-height:100%;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
+/* brand panel */
+.side{position:relative;overflow:hidden;background:#142a52;color:#e6ecf7;padding:44px 56px;display:flex;flex-direction:column;justify-content:space-between}
+.side::before{content:"";position:absolute;inset:0;opacity:.5;
+  background:repeating-linear-gradient(90deg,transparent 0 46px,rgba(255,255,255,.035) 46px 48px),
+  linear-gradient(160deg,rgba(255,255,255,.06),transparent 45%)}
+.side>*{position:relative}
+.logo{display:flex;align-items:center;gap:12px}
+.logo-mark{width:38px;height:38px;border-radius:9px;background:#fff;color:var(--blue);display:grid;place-items:center}
+.logo b{font-size:17px;font-weight:650;letter-spacing:-.2px;display:block;line-height:1.1}
+.logo small{font-size:12px;color:#9fb2d6}
+.hero h2{font-size:38px;line-height:1.15;font-weight:650;letter-spacing:-1.2px;margin:0 0 16px;max-width:430px}
+.hero p{margin:0;color:#a9bad9;max-width:400px;font-size:15px}
+.shelf{display:flex;align-items:flex-end;gap:7px;height:74px;margin-top:34px}
+.shelf i{display:block;width:15px;border-radius:2px 2px 0 0;background:rgba(255,255,255,.16)}
+.shelf i:nth-child(3n){background:rgba(255,255,255,.28)}.shelf i:nth-child(5n){background:#6f93d6}
+.foot{font-size:12.5px;color:#8ea3cb}
+/* form panel */
+.panel{display:grid;place-items:center;padding:40px 28px;background:#fafbfc}
+.box{width:100%;max-width:380px}
+.box h1{font-size:26px;font-weight:650;letter-spacing:-.6px;margin:0 0 6px}
+.sub{color:var(--muted);margin:0 0 28px}
+.field{margin-bottom:18px}
+label{display:block;font-size:13px;font-weight:550;color:#344054;margin-bottom:6px}
+.ctl{position:relative}
+.ctl>svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#98a2b3;pointer-events:none}
+.input{width:100%;height:44px;padding:0 42px 0 40px;border:1px solid var(--line);border-radius:9px;background:#fff;outline:none;box-shadow:0 1px 1px rgba(16,24,40,.04);transition:.15s}
+.input:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(36,76,143,.14)}
+.input.bad{border-color:#f04438}
+.eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;background:none;border-radius:7px;color:#98a2b3;cursor:pointer;display:grid;place-items:center}
+.eye:hover{background:#f2f4f7;color:#475467}
+.row{display:flex;justify-content:space-between;align-items:center;margin:-4px 0 20px;font-size:13px}
+.chk{display:flex;align-items:center;gap:8px;color:#475467;cursor:pointer;margin:0;font-weight:500}
+.chk input{width:16px;height:16px;accent-color:var(--blue);margin:0}
+.caps{display:none;font-size:12px;color:#b54708;margin-top:6px}
+.btn{width:100%;height:46px;border:0;border-radius:9px;background:var(--blue);color:#fff;font-weight:600;font-size:14.5px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:9px;transition:background .15s;box-shadow:0 1px 2px rgba(16,24,40,.12)}
+.btn:hover{background:var(--blue-d)}.btn:disabled{opacity:.6;cursor:not-allowed}
+.err{display:none;gap:10px;align-items:flex-start;background:#fef3f2;border:1px solid #fecdca;color:var(--red);border-radius:9px;padding:10px 13px;margin-bottom:18px;font-size:13px}
+.err.show{display:flex}.err svg{flex:none;margin-top:1px;width:16px;height:16px}
+.note{margin-top:26px;padding-top:18px;border-top:1px solid #e4e7ec;font-size:12.5px;color:var(--muted);display:flex;gap:9px}
+.note svg{flex:none;width:16px;height:16px;margin-top:2px;color:#98a2b3}
+.spin{width:16px;height:16px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:s .7s linear infinite;display:none}
+.busy .spin{display:block}@keyframes s{to{transform:rotate(360deg)}}
+.shake{animation:sh .35s}@keyframes sh{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}.side{display:none}.panel{background:#fff;align-items:start;padding-top:12vh}
+ .m-logo{display:flex!important}}
+.m-logo{display:none;align-items:center;gap:11px;margin-bottom:34px}
+.m-logo .logo-mark{background:var(--blue);color:#fff}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <aside class="side">
+    <div class="logo"><div class="logo-mark"><svg class="i" viewBox="0 0 24 24"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2V5z"/><path d="M4 19a2 2 0 012-2h13"/></svg></div>
+      <div><b>Athenaeum</b><small>College Library</small></div></div>
+    <div class="hero">
+      <h2>Every book, member and loan in one place.</h2>
+      <p>The administration console for catalogue, circulation, reservations and reports.</p>
+      <div class="shelf" aria-hidden="true"><i style="height:52px"></i><i style="height:70px"></i><i style="height:44px"></i><i style="height:62px"></i><i style="height:74px"></i><i style="height:48px"></i><i style="height:66px"></i><i style="height:56px"></i><i style="height:72px"></i><i style="height:46px"></i><i style="height:60px"></i><i style="height:68px"></i></div>
+    </div>
+    <div class="foot">Authorised access only</div>
+  </aside>
+
+  <main class="panel">
+    <div class="box" id="box">
+      <div class="m-logo logo"><div class="logo-mark"><svg class="i" viewBox="0 0 24 24"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2V5z"/><path d="M4 19a2 2 0 012-2h13"/></svg></div><div><b>Athenaeum</b><small style="color:#667085">College Library</small></div></div>
+      <h1>Welcome back</h1>
+      <p class="sub">Sign in to the library administration console.</p>
+
+      <div class="err" id="err" role="alert"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg><span id="errTxt"></span></div>
+
+      <form id="f" autocomplete="on" novalidate>
+        <div class="field">
+          <label for="u">Username</label>
+          <div class="ctl"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg>
+            <input class="input" id="u" name="username" autocomplete="username" autofocus spellcheck="false" placeholder="Enter your username"></div>
+        </div>
+        <div class="field">
+          <label for="p">Password</label>
+          <div class="ctl"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>
+            <input class="input" id="p" name="password" type="password" autocomplete="current-password" placeholder="Enter your password">
+            <button type="button" class="eye" id="eye" aria-label="Show password"><svg class="i" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+          <div class="caps" id="caps">Caps Lock is on</div>
+        </div>
+        <div class="row"><label class="chk"><input type="checkbox" id="rm"> Remember my username</label></div>
+        <button class="btn" id="go" type="submit"><span class="spin"></span><span id="goTxt">Sign in</span></button>
+      </form>
+
+      <div class="note"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/></svg>
+        <span>This console is restricted to the library administrator. Accounts cannot be created from this page.</span></div>
+    </div>
+  </main>
+</div>
+
+<script>
+/* ===========================================================================
+   SINGLE-ACCOUNT CONFIG
+   Only the hash below is stored, never the password. To change credentials,
+   open this page, press F12 → Console and run:
+       await makeHash("newUsername","newPassword")
+   then paste the printed value into CRED_HASH and the name into USERNAME.
+   Default → username: admin   password: Library@2026   (change it!)
+   =========================================================================== */
+const USERNAME  = "admin";
+const CRED_HASH = "10c6fb5e3df66ba6055922f5daf5a8bf83a968f3b55af4723c0d5d665057de09";
+const APP_URL   = "library-management.html";
+const SESSION_HOURS = 8, MAX_TRIES = 5, LOCK_SECONDS = 60;
+
+const $ = id => document.getElementById(id);
+async function makeHash(u,p){
+  const b = new TextEncoder().encode("athenaeum:"+u.toLowerCase()+":"+p);
+  const d = await crypto.subtle.digest("SHA-256", b);
+  const h = [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,"0")).join("");
+  console.log(h); return h;
+}
+const store = {
+  get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+};
+
+/* already signed in? */
+try{ const s = JSON.parse(sessionStorage.getItem("ath_auth")||"null");
+  if(s && s.exp > Date.now()) location.replace(APP_URL);}catch(e){}
+
+const saved = store.get("ath_user"); if(saved){ $("u").value = saved; $("rm").checked = true; $("p").focus(); }
+
+function showErr(msg){
+  $("errTxt").textContent = msg; $("err").classList.add("show");
+  const b = $("box"); b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake");
+}
+function lockLeft(){ const f = store.get("ath_fail"); return f && f.until > Date.now() ? Math.ceil((f.until-Date.now())/1000) : 0; }
+let timer;
+function tickLock(){
+  clearInterval(timer);
+  const run = () => { const s = lockLeft();
+    if(s>0){ $("go").disabled = true; $("goTxt").textContent = "Try again in "+s+"s"; showErr("Too many failed attempts. Sign-in is temporarily locked."); }
+    else { clearInterval(timer); $("go").disabled = false; $("goTxt").textContent = "Sign in"; $("err").classList.remove("show"); } };
+  if(lockLeft()>0){ run(); timer = setInterval(run,1000); }
+}
+tickLock();
+
+$("eye").onclick = () => { const p=$("p"), show = p.type==="password"; p.type = show?"text":"password"; $("eye").setAttribute("aria-label", show?"Hide password":"Show password"); };
+$("p").addEventListener("keyup", e => { $("caps").style.display = e.getModifierState && e.getModifierState("CapsLock") ? "block":"none"; });
+["u","p"].forEach(id => $(id).addEventListener("input", () => { $(id).classList.remove("bad"); if(!lockLeft()) $("err").classList.remove("show"); }));
+
+$("f").addEventListener("submit", async e => {
+  e.preventDefault();
+  if(lockLeft()>0) return;
+  const u = $("u").value.trim(), p = $("p").value;
+  if(!u || !p){ $("u").classList.toggle("bad",!u); $("p").classList.toggle("bad",!p); showErr("Enter both your username and password."); return; }
+  if(!(window.crypto && crypto.subtle)){ showErr("Secure sign-in needs a modern browser (HTTPS or opening the file locally)."); return; }
+  $("go").classList.add("busy"); $("go").disabled = true;
+  await new Promise(r => setTimeout(r, 450));             // slows down guessing
+  const ok = u.toLowerCase()===USERNAME.toLowerCase() && (await makeHash(u,p).catch(()=>"")) === CRED_HASH;
+  $("go").classList.remove("busy");
+  if(ok){
+    store.set("ath_fail", null);
+    $("rm").checked ? store.set("ath_user", u) : store.set("ath_user", null);
+    sessionStorage.setItem("ath_auth", JSON.stringify({u:USERNAME, exp: Date.now()+SESSION_HOURS*3600*1000}));
+    $("goTxt").textContent = "Signing in…"; location.replace(APP_URL);
+  } else {
+    const f = store.get("ath_fail") || {n:0}; f.n = (f.n||0)+1;
+    if(f.n >= MAX_TRIES){ f.until = Date.now()+LOCK_SECONDS*1000; f.n = 0; }
+    store.set("ath_fail", f);
+    $("p").value = ""; $("p").classList.add("bad"); $("u").classList.add("bad");
+    $("go").disabled = false; $("p").focus();
+    if(f.until){ tickLock(); } else showErr("Incorrect username or password.");
+  }
+});
+</script>
+</body>
+</html>

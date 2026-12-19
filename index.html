@@ -1,0 +1,3735 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>(function(){try{var s=JSON.parse(sessionStorage.getItem("ath_auth")||"null");if(!s||s.exp<Date.now())throw 0}catch(e){location.replace("login.html")}})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Athenaeum — Library Management</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;550;600;650;700&display=swap" rel="stylesheet">
+<style>
+/* Athenaeum — restrained, flat, data-first */
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%}
+:root{
+  --blue:#244c8f;--blue-d:#1b3a6e;--blue-l:#e8eef8;
+  --bg:#f6f7f9;--card:#fff;--line:#e4e7ec;--line2:#eff1f4;
+  --text:#101828;--muted:#667085;--soft:#98a2b3;
+  --green:#1c6b3a;--amber:#8a5a0c;--red:#a32a1d;--border:var(--line);
+  --sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --r:8px;
+}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 var(--sans);-webkit-font-smoothing:antialiased;
+  font-feature-settings:"cv11","ss01";font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit;text-decoration:none}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#d0d5dd;border-radius:8px;border:2px solid var(--bg)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+svg.i{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;display:block}
+
+/* shell */
+.app{display:flex;min-height:100vh}
+.sidebar{position:fixed;inset:0 auto 0 0;width:252px;z-index:70;background:#fff;border-right:1px solid var(--line);
+  display:flex;flex-direction:column;overflow-y:auto;transition:transform .22s ease}
+.brand{padding:18px 18px 14px;display:flex;gap:11px;align-items:center;flex:none}
+.brand-logo{width:34px;height:34px;border-radius:8px;flex:none;display:grid;place-items:center;background:var(--blue);color:#fff}
+.brand-name{font-weight:650;font-size:15px;letter-spacing:-.2px;line-height:1.1}
+.brand-sub{font-size:11.5px;color:var(--muted);margin-top:2px}
+.nav{padding:4px 10px 16px;flex:1}
+.nav-section{font-size:11px;font-weight:600;color:var(--soft);padding:16px 10px 6px;letter-spacing:.2px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:7px;color:#475467;cursor:pointer;
+  font-size:13.5px;font-weight:500;transition:background .12s,color .12s;user-select:none;margin-bottom:1px}
+.nav-item:hover{background:#f2f4f7;color:var(--text)}
+.nav-item.active{background:var(--blue-l);color:var(--blue-d);font-weight:600}
+.nav-ico{width:18px;display:grid;place-items:center;flex:none;color:#7a8597}
+.nav-item.active .nav-ico{color:var(--blue)}
+.side-foot{padding:10px;border-top:1px solid var(--line);flex:none}
+.sf-user{display:flex;gap:10px;align-items:center;padding:6px}
+.sf-name{font-size:13px;font-weight:600;line-height:1.2}.sf-role{font-size:11.5px;color:var(--muted)}
+.main{margin-left:252px;flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:50;background:rgba(246,247,249,.9);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);padding:10px 32px;display:flex;align-items:center;gap:16px;height:56px}
+.page-title{font-size:13px;font-weight:500;color:var(--muted);white-space:nowrap}
+.topbar-search{margin-left:auto;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);
+  border-radius:var(--r);padding:6px 11px;width:min(340px,38vw);color:var(--soft)}
+.topbar-search:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px rgba(36,76,143,.12)}
+.topbar-search input{border:0;background:transparent;outline:none;width:100%;font-size:13px;color:var(--text)}
+.topbar-actions{display:flex;align-items:center;gap:8px}
+.icon-btn{width:34px;height:34px;border-radius:var(--r);border:1px solid var(--line);background:#fff;display:grid;place-items:center;
+  cursor:pointer;color:#475467;position:relative}
+.icon-btn:hover{background:#f9fafb}
+.icon-btn .dot{position:absolute;top:7px;right:8px;width:7px;height:7px;background:#d92d20;border-radius:50%;border:1.5px solid #fff}
+.user-chip{display:flex;align-items:center;gap:9px;padding:3px 10px 3px 3px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer}
+.uc-name{font-size:12.5px;font-weight:600;line-height:1.15}.uc-role{font-size:11px;color:var(--muted)}
+.avatar{width:32px;height:32px;border-radius:50%;background:var(--blue-l);color:var(--blue-d);display:grid;place-items:center;font-size:11.5px;font-weight:700;flex:none}
+.avatar.sm{width:26px;height:26px;font-size:10px}
+.content{flex:1;padding:28px 32px 72px;max-width:1500px;width:100%}
+
+/* page */
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+.page-head h1{margin:0;font-size:24px;font-weight:650;letter-spacing:-.5px;line-height:1.2}
+.page-head p{margin:4px 0 0;font-size:14px;color:var(--muted)}
+.head-actions{display:flex;gap:8px;flex-wrap:wrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:16px;overflow:hidden}
+.card-head{padding:14px 20px;border-bottom:1px solid var(--line2);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.card-title{font-weight:600;font-size:14.5px;letter-spacing:-.1px}
+.card-body{padding:18px 20px}.card-body.tight{padding:0}.card-sub{font-size:12.5px;color:var(--muted)}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+/* KPI strip: one joined panel */
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-bottom:16px;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.grid-4>.stat{border:0;border-right:1px solid var(--line);border-radius:0}
+.grid-4>.stat:last-child{border-right:0}
+@media(max-width:1150px){.grid-4{grid-template-columns:repeat(2,1fr)}.grid-4>.stat:nth-child(2){border-right:0}.grid-4>.stat:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+@media(max-width:900px){.grid-3,.grid-2{grid-template-columns:1fr}}
+.stat{background:#fff;padding:18px 20px;position:relative;display:block}
+.stat-ico{position:absolute;right:18px;top:18px;width:auto!important;height:auto!important;background:none!important;color:#98a2b3!important}
+.stat-label{font-size:12.5px;color:var(--muted);font-weight:500}
+.stat-value{font-size:30px;font-weight:650;letter-spacing:-1px;line-height:1.15;margin-top:6px}
+.stat-sub{font-size:12px;color:var(--soft);margin-top:4px}
+
+/* tables */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+thead th{text-align:left;font-size:12px;font-weight:600;color:var(--muted);padding:10px 20px;background:#fafbfc;border-bottom:1px solid var(--line);white-space:nowrap}
+tbody td{padding:12px 20px;border-bottom:1px solid var(--line2);vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:#fafbfc}
+.t-main{font-weight:550}.t-sub{font-size:12px;color:var(--muted);margin-top:1px}
+.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:12px;color:#475467}
+.empty{padding:44px 18px;text-align:center;color:var(--soft);font-size:13px}.empty.sm{padding:18px;font-size:12.5px}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:2px 9px 2px 8px;border-radius:999px;font-size:12px;font-weight:550;white-space:nowrap;border:1px solid transparent}
+.badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.85}
+.badge-green{background:#ecfdf3;color:#067647;border-color:#abefc6}
+.badge-red{background:#fef3f2;color:#b42318;border-color:#fecdca}
+.badge-amber{background:#fffaeb;color:#b54708;border-color:#fedf89}
+.badge-blue{background:#eff4ff;color:#2d4fa3;border-color:#c7d7fe}
+.badge-gray{background:#f9fafb;color:#475467;border-color:var(--line)}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:var(--r);border:1px solid #d0d5dd;background:#fff;
+  cursor:pointer;font-size:13px;font-weight:550;color:#344054;transition:background .12s;white-space:nowrap;box-shadow:0 1px 1px rgba(16,24,40,.04)}
+.btn:hover{background:#f9fafb}.btn:active{background:#f2f4f7}
+.btn-primary{background:var(--blue);border-color:var(--blue);color:#fff}.btn-primary:hover{background:var(--blue-d);border-color:var(--blue-d)}
+.btn-sm{padding:4px 10px;font-size:12.5px;border-radius:7px}
+.btn-danger{color:#b42318;border-color:#fda29b}.btn-danger:hover{background:#fef3f2}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.row-actions{display:flex;gap:6px;justify-content:flex-end}
+.input,.select{width:100%;padding:8px 12px;border:1px solid #d0d5dd;border-radius:var(--r);background:#fff;font-size:13.5px;outline:none;box-shadow:0 1px 1px rgba(16,24,40,.04)}
+.input:focus,.select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(36,76,143,.14)}
+.input::placeholder{color:#98a2b3}
+select.select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23667085' stroke-width='2.5'><path d='M6 9l6 6 6-6'/></svg>");background-repeat:no-repeat;background-position:right 11px center;padding-right:30px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:12px 20px;border-bottom:1px solid var(--line2)}
+.toolbar .search-field{position:relative;flex:1;min-width:220px}
+.toolbar .search-field .input{padding-left:34px}
+.toolbar .search-field::before{content:"";position:absolute;left:11px;top:50%;width:15px;height:15px;transform:translateY(-50%);
+  background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2398a2b3' stroke-width='2' stroke-linecap='round'><circle cx='11' cy='11' r='7'/><path d='M21 21l-4.3-4.3'/></svg>") no-repeat center/contain}
+.toolbar .select{width:auto;min-width:150px}
+.pager{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;border-top:1px solid var(--line2);font-size:13px;color:var(--muted);flex-wrap:wrap}
+.pager-btns{display:flex;gap:4px}
+.pg-btn{min-width:32px;height:32px;padding:0 9px;border-radius:7px;border:1px solid transparent;background:transparent;cursor:pointer;font-size:13px;font-weight:550;color:#475467}
+.pg-btn:hover{background:#f2f4f7}.pg-btn.active{background:var(--blue-l);color:var(--blue-d)}.pg-btn:disabled{opacity:.4;cursor:not-allowed}
+.seg{display:inline-flex;background:#eef0f3;border-radius:9px;padding:3px;gap:2px;margin-bottom:14px}
+.seg-btn{border:0;background:transparent;padding:6px 14px;border-radius:7px;cursor:pointer;font-size:13px;font-weight:550;color:#667085}
+.seg-btn.active{background:#fff;color:var(--text);box-shadow:0 1px 2px rgba(16,24,40,.1)}
+.result-list{margin-top:8px;max-height:220px;overflow-y:auto}
+.result-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r);margin-bottom:6px;cursor:pointer;background:#fff}
+.result-item:hover{border-color:#98a2b3}
+.ri-main{font-weight:550;font-size:13.5px}.ri-sub{font-size:12px;color:var(--muted)}
+.pick-card{border:1px solid #c9d6ec;background:#f5f8fd;border-radius:var(--r);padding:12px 14px;margin-top:12px}
+.pick-row{display:flex;justify-content:space-between;gap:12px;font-size:13px;padding:3px 0}
+.pick-row span:first-child{color:var(--muted)}.pick-row span:last-child{font-weight:600;text-align:right}
+.copies{display:flex;flex-direction:column;gap:4px;min-width:80px}.copies-num{font-size:12px;font-weight:600;color:#344054}
+.bar{height:5px;border-radius:99px;background:#eaecf0;overflow:hidden}.bar>i{display:block;height:100%;background:var(--blue);border-radius:99px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.form-grid .full{grid-column:1/-1}
+@media(max-width:640px){.form-grid{grid-template-columns:1fr}}
+.field{display:flex;flex-direction:column;gap:6px}.field>span{font-size:13px;font-weight:550;color:#344054}.field small{font-size:12px;color:var(--soft)}
+.hint{font-size:12.5px;color:var(--muted);background:#f9fafb;border:1px solid var(--line);border-radius:var(--r);padding:10px 13px;margin-top:14px}
+
+/* overlays */
+.modal-backdrop{position:fixed;inset:0;background:rgba(16,24,40,.6);z-index:200;display:grid;place-items:center;padding:20px;animation:fade .15s ease}
+.modal{background:#fff;border-radius:12px;width:min(740px,100%);max-height:90vh;display:flex;flex-direction:column;box-shadow:0 24px 48px -12px rgba(16,24,40,.28);animation:pop .18s ease}
+.modal-head{padding:18px 24px;border-bottom:1px solid var(--line2);display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none}
+.modal-title{font-weight:650;font-size:16.5px;letter-spacing:-.2px}
+.modal-body{padding:22px 24px;overflow-y:auto;flex:1}
+.modal-foot{padding:14px 24px;border-top:1px solid var(--line2);display:flex;justify-content:flex-end;gap:10px;flex:none;background:#fafbfc;border-radius:0 0 12px 12px}
+.modal-close{width:32px;height:32px;border-radius:7px;border:0;background:transparent;cursor:pointer;color:#667085;display:grid;place-items:center;font-size:15px}
+.modal-close:hover{background:#f2f4f7}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
+#toast-root{position:fixed;right:20px;bottom:20px;z-index:300;display:flex;flex-direction:column;gap:9px;align-items:flex-end}
+.toast{display:flex;align-items:center;gap:10px;background:#101828;color:#fff;padding:11px 16px;border-radius:9px;font-size:13px;font-weight:500;box-shadow:0 12px 24px -6px rgba(16,24,40,.3);transition:.3s;animation:pop .2s ease}
+.toast span{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:800;flex:none}
+.toast.ok span{background:#12b76a}.toast.err span{background:#f04438}.toast.info span{background:#528bff}
+
+.muted{color:var(--muted)}.soft{color:var(--soft)}.right{text-align:right}.nowrap{white-space:nowrap}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 28px}
+@media(max-width:560px){.detail-grid{grid-template-columns:1fr}}
+.dg-item{display:flex;flex-direction:column;gap:2px;padding-bottom:10px;border-bottom:1px solid var(--line2)}
+.dg-label{font-size:12px;color:var(--soft);font-weight:500}.dg-value{font-size:13.5px;font-weight:550}
+.section-title{font-size:12px;font-weight:600;color:var(--muted);margin:22px 0 10px;text-transform:uppercase;letter-spacing:.6px}
+.section-title:first-child{margin-top:0}
+.only-mobile{display:none}
+@media(max-width:980px){.sidebar{transform:translateX(-100%)}.sidebar.open{transform:none;box-shadow:0 0 40px rgba(16,24,40,.25)}
+  .main{margin-left:0}.only-mobile{display:grid}.topbar-search,.uc-text{display:none}.user-chip{padding:3px;border-radius:50%}.topbar{padding:10px 16px}}
+@media(max-width:640px){.content{padding:18px 14px 60px}.page-head h1{font-size:21px}.grid-4{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{.sidebar,.topbar,.head-actions,.toolbar,.pager{display:none!important}.main{margin-left:0}.content{padding:0}body{background:#fff}}
+/* ===== Login gate ===== */
+body.locked .app{display:none}
+#auth{position:fixed;inset:0;z-index:1000;display:none;background:#fff}
+body.locked #auth{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
+.au-side{position:relative;overflow:hidden;color:#fff;padding:44px 52px;display:flex;flex-direction:column;justify-content:space-between;
+  background:#15305c}
+.au-side::before{content:"";position:absolute;inset:0;opacity:.5;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.045) 0 2px,transparent 2px 46px),
+  linear-gradient(180deg,transparent 55%,rgba(8,18,40,.55))}
+.au-side>*{position:relative}
+.au-brand{display:flex;align-items:center;gap:12px;font-weight:650;font-size:16px;letter-spacing:-.2px}
+.au-logo{width:36px;height:36px;border-radius:9px;background:#fff;color:#15305c;display:grid;place-items:center}
+.au-hero h2{margin:0 0 14px;font-size:38px;line-height:1.12;font-weight:650;letter-spacing:-1.2px;max-width:420px}
+.au-hero p{margin:0;font-size:15px;line-height:1.6;color:#b9c7e2;max-width:400px}
+.au-meta{display:flex;gap:22px;font-size:12.5px;color:#93a6cc;flex-wrap:wrap}
+.au-meta span{display:flex;align-items:center;gap:7px}
+.au-meta svg.i{width:15px;height:15px}
+.au-main{display:grid;place-items:center;padding:32px;overflow-y:auto}
+.au-box{width:100%;max-width:380px}
+.au-box h1{margin:0 0 6px;font-size:26px;font-weight:650;letter-spacing:-.6px}
+.au-box>p{margin:0 0 24px;color:var(--muted);font-size:14px;line-height:1.55}
+.au-form{display:flex;flex-direction:column;gap:16px}
+.au-pw{position:relative}.au-pw .input{padding-right:64px}
+.au-pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--blue);
+  font-size:12.5px;font-weight:600;cursor:pointer;padding:5px 8px;border-radius:6px}
+.au-pw button:hover{background:var(--blue-l)}
+.au-go{width:100%;justify-content:center;padding:10px 14px;font-size:14px}
+.au-err{display:none;background:#fef3f2;border:1px solid #fecdca;color:#b42318;border-radius:8px;padding:9px 12px;font-size:13px}
+.au-err.show{display:block}
+.au-link{border:0;background:none;color:var(--blue);font-size:13px;font-weight:600;cursor:pointer;padding:0}
+.au-link:hover{text-decoration:underline}
+.au-row{display:flex;justify-content:space-between;align-items:center}
+.au-meter{height:4px;border-radius:9px;background:#eaecf0;overflow:hidden;margin-top:7px}
+.au-meter i{display:block;height:100%;width:0;transition:.2s;background:#d92d20}
+.au-keybox{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:19px;letter-spacing:1.5px;text-align:center;font-weight:600;
+  background:#f9fafb;border:1px dashed #98a2b3;border-radius:10px;padding:18px 10px;user-select:all}
+.au-check{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:#344054}
+.au-check input{margin-top:3px;accent-color:var(--blue)}
+.au-foot{margin-top:22px;font-size:12px;color:var(--soft);text-align:center}
+@media(max-width:860px){body.locked #auth{grid-template-columns:1fr}.au-side{display:none}}
+</style>
+</head>
+<body class="locked">
+
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-logo"><svg class="i" viewBox="0 0 24 24"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2V5z"/><path d="M4 19a2 2 0 012-2h13"/></svg></div>
+      <div>
+        <div class="brand-name">Athenaeum</div>
+        <div class="brand-sub">College Library</div>
+      </div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-foot">
+      <div class="sf-user">
+        <div class="avatar">AD</div>
+        <div>
+          <div class="sf-name">Admin User</div>
+          <div class="sf-role">Administrator</div>
+        </div>
+      </div>
+    <button class="btn btn-sm" id="logoutBtn" style="width:100%;margin-top:8px;justify-content:center">Sign out</button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn only-mobile" id="menuBtn"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <div class="page-title" id="pageTitle">Dashboard</div>
+      <div class="topbar-search">
+        <svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input id="globalSearch" placeholder="Search books, members, transactions…">
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" title="Notifications"><svg class="i" viewBox="0 0 24 24"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0"/></svg><span class="dot"></span></button>
+        <button class="icon-btn" id="logoutBtn" title="Sign out" aria-label="Sign out"><svg class="i" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg></button>
+        <div class="user-chip">
+          <div class="avatar sm">AD</div>
+          <div class="uc-text">
+            <div class="uc-name">Admin User</div>
+            <div class="uc-role">Administrator</div>
+          </div>
+        </div>
+      </div>
+    </header>
+    <main class="content" id="content"></main>
+  </div>
+</div>
+
+<div id="modal-root"></div>
+<div id="auth"></div>
+<div id="toast-root"></div>
+
+<script>
+/* ==========================================================================
+   1. UTILITIES
+   ========================================================================== */
+const $  = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c =>
+  ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+
+const today = () => { const d = new Date(); d.setHours(0,0,0,0); return d; };
+const pad2  = n => String(n).padStart(2,'0');
+const iso   = d => { const x = new Date(d); return `${x.getFullYear()}-${pad2(x.getMonth()+1)}-${pad2(x.getDate())}`; };
+const addDays = (d,n) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; };
+const parseDate = s => { if(!s) return null; const [y,m,d] = String(s).split('-').map(Number); return new Date(y, m-1, d); };
+const daysBetween = (a,b) => Math.round((parseDate(b) - parseDate(a)) / 86400000);
+const fmtDate = d => { if(!d) return '—'; const x = parseDate(d); if(!x || isNaN(x)) return '—';
+  return x.toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' }); };
+const money = n => '₹' + Number(n || 0).toFixed(2);
+const clamp = (n,a,b) => Math.max(a, Math.min(b,n));
+
+/* deterministic RNG so the demo dataset is stable */
+let _rng = 987654321;
+const rnd = () => { _rng = (_rng * 1664525 + 1013904223) >>> 0; return _rng / 4294967296; };
+const ri  = n => Math.floor(rnd() * n);
+const pick = a => a[ri(a.length)];
+const shuffle = a => { const x = a.slice(); for (let i = x.length - 1; i > 0; i--) { const j = ri(i+1); [x[i],x[j]] = [x[j],x[i]]; } return x; };
+
+/* ==========================================================================
+   2. SEED DATA
+   ========================================================================== */
+const DEPTS = [
+  { code:'IT',    name:'Information Technology' },
+  { code:'CSE',   name:'Computer Science & Engineering' },
+  { code:'ECE',   name:'Electronics & Communication' },
+  { code:'MECH',  name:'Mechanical Engineering' },
+  { code:'CIVIL', name:'Civil Engineering' },
+  { code:'MBA',   name:'Business Administration' },
+  { code:'COM',   name:'Commerce' }
+];
+
+/* isbn, title, subtitle, authors, publisher, edition, volume, issue, year,
+   category, subject, language, shelf, type, copies */
+const SEED_BOOKS = [
+  ['978-0132350884','Clean Code','A Handbook of Agile Software Craftsmanship','Robert C. Martin','Prentice Hall','1st Edition','—','—',2009,'Computer Science','Software Engineering','English','A-R01','Book',6],
+  ['978-0078022159','Database System Concepts','—','Abraham Silberschatz; Henry F. Korth; S. Sudarshan','McGraw Hill','7th Edition','—','—',2019,'Computer Science','Database Systems','English','A-R02','Book',12],
+  ['978-0262046305','Introduction to Algorithms','—','Thomas H. Cormen; Charles E. Leiserson; Ronald L. Rivest; Clifford Stein','MIT Press','4th Edition','—','—',2022,'Computer Science','Algorithms','English','A-R03','Book',10],
+  ['978-0132847377','Data Structures and Algorithms','A First Course','Mark Allen Weiss','Pearson','4th Edition','—','—',2014,'Computer Science','Data Structures','English','A-R04','Book',25],
+  ['978-1118063330','Operating System Concepts','—','Abraham Silberschatz; Peter B. Galvin; Greg Gagne','Wiley','10th Edition','—','—',2018,'Computer Science','Operating Systems','English','A-R05','Book',8],
+  ['978-0132126953','Computer Networks','—','Andrew S. Tanenbaum; David J. Wetherall','Pearson','5th Edition','—','—',2011,'Computer Science','Networking','English','A-R06','Book',7],
+  ['978-0134610993','Artificial Intelligence','A Modern Approach','Stuart Russell; Peter Norvig','Pearson','4th Edition','—','—',2021,'Computer Science','Artificial Intelligence','English','A-R07','Book',5],
+  ['978-1491918661','Learning PHP, MySQL & JavaScript','—','Robin Nixon',"O'Reilly Media",'6th Edition','—','—',2021,'Computer Science','Web Development','English','A-R08','Book',9],
+  ['978-8193328491','Higher Engineering Mathematics','—','B. S. Grewal','Khanna Publishers','44th Edition','—','—',2020,'Mathematics','Engineering Mathematics','English','B-R01','Book',15],
+  ['978-0470458365','Advanced Engineering Mathematics','—','Erwin Kreyszig','Wiley','10th Edition','—','—',2015,'Mathematics','Engineering Mathematics','English','B-R02','Book',10],
+  ['978-0030105678','Linear Algebra and Its Applications','—','Gilbert Strang','Cengage Learning','5th Edition','—','—',2016,'Mathematics','Linear Algebra','English','B-R03','Book',6],
+  ['978-8177091878','Concepts of Physics','—','H. C. Verma','Bharati Bhawan','1st Edition','Vol 1','—',2019,'Physics','Classical Mechanics','English','C-R01','Book',12],
+  ['978-1119460138','Fundamentals of Physics','—','David Halliday; Robert Resnick; Jearl Walker','Wiley','11th Edition','—','—',2018,'Physics','General Physics','English','C-R02','Book',8],
+  ['978-8131719011','Organic Chemistry','—','Morrison; Boyd','Pearson','7th Edition','—','—',2011,'Chemistry','Organic Chemistry','English','D-R01','Book',6],
+  ['978-1319382894','Lehninger Principles of Biochemistry','—','David L. Nelson; Michael M. Cox','Macmillan Learning','8th Edition','—','—',2021,'Chemistry','Biochemistry','English','D-R02','Book',4],
+  ['978-0743273565','The Great Gatsby','—','F. Scott Fitzgerald','Scribner','1st Edition','—','—',1925,'Literature','American Fiction','English','E-R01','Book',5],
+  ['978-0385474542','Things Fall Apart','—','Chinua Achebe','Anchor Books','1st Edition','—','—',1958,'Literature','African Fiction','English','E-R02','Book',4],
+  ['978-0553380163','A Brief History of Time','—','Stephen Hawking','Bantam Books','1st Edition','—','—',1988,'Physics','Cosmology','English','C-R03','Book',7],
+  ['978-0078029547','Principles of Management','—','Harold Koontz; Heinz Weihrich','McGraw Hill','10th Edition','—','—',2015,'Management','Principles of Management','English','F-R01','Book',9],
+  ['978-0133856461','Marketing Management','—','Philip Kotler; Kevin Lane Keller','Pearson','16th Edition','—','—',2022,'Management','Marketing','English','F-R02','Book',11],
+  ['978-1259315628','Financial Accounting','—','Robert Libby; Patricia Libby; Frank Hodge','McGraw Hill','11th Edition','—','—',2020,'Commerce','Financial Accounting','English','G-R01','Book',8],
+  ['978-0190853464','Microelectronic Circuits','—','Adel S. Sedra; Kenneth C. Smith','Oxford University Press','8th Edition','—','—',2019,'Electronics','Analog Circuits','English','H-R01','Book',7],
+  ['978-0132774208','Digital Design','—','M. Morris Mano; Michael D. Ciletti','Pearson','6th Edition','—','—',2018,'Electronics','Digital Systems','English','H-R02','Book',9],
+  ['978-0133918922','Engineering Mechanics: Statics','—','R. C. Hibbeler','Pearson','14th Edition','—','—',2019,'Mechanical','Engineering Mechanics','English','I-R01','Book',10],
+  ['978-1259822674','Thermodynamics: An Engineering Approach','—','Yunus A. Cengel; Michael A. Boles','McGraw Hill','9th Edition','—','—',2019,'Mechanical','Thermodynamics','English','I-R02','Book',6],
+  ['978-9390122227','Introduction to the Constitution of India','—','Durga Das Basu','LexisNexis','26th Edition','—','—',2022,'Law','Constitutional Law','English','J-R01','Book',5],
+  ['978-9390723202','Indian Economy','—','Ramesh Singh','McGraw Hill','14th Edition','—','—',2022,'Commerce','Indian Economy','English','G-R02','Book',7],
+  ['978-2231-3457','Journal of Computer Science & Applications','—','Editorial Board','IJSER Publishing','—','Vol 12','Issue 03',2026,'Computer Science','Computer Science','English','A-J01','Journal',3],
+  ['—','IEEE Transactions on Software Engineering','—','IEEE Computer Society','IEEE','—','Vol 52','Issue 02',2026,'Computer Science','Software Engineering','English','A-J02','Journal',2],
+  ['978-2367-8890','Advances in Renewable Energy Systems','—','Editorial Board','Springer','—','Vol 08','Issue 01',2025,'Mechanical','Renewable Energy','English','I-J01','Journal',3]
+];
+
+const FIRST_NAMES = ['Aarav','Vivaan','Aditya','Vihaan','Arjun','Sai','Reyansh','Ayaan','Krishna','Ishaan',
+  'Rohan','Karthik','Nikhil','Rahul','Manish','Diya','Ananya','Aadhya','Saanvi','Pari','Anika','Navya',
+  'Myra','Sara','Ira','Neha','Priya','Shreya','Kavya','Riya'];
+const LAST_NAMES = ['Sharma','Verma','Iyer','Nair','Reddy','Patel','Kumar','Singh','Menon','Bose',
+  'Gupta','Rao','Joshi','Das','Mehta','Chopra','Kulkarni','Pillai','Sethi','Ghosh','Bhat','Kapoor',
+  'Malhotra','Desai'];
+
+/* ==========================================================================
+   3. DATABASE BUILD + PERSISTENCE
+   ========================================================================== */
+const STORE_KEY = 'clms_proto_v1';
+let DB = null;
+
+function buildData() {
+  _rng = 987654321;
+
+  const settings = {
+    libraryName: 'Central Library',
+    collegeName: 'Sri Venkateswara College of Engineering',
+    academicYear: '2026-27',
+    studentLoanDays: 14,
+    facultyLoanDays: 30,
+    maxBooksStudent: 3,
+    maxBooksFaculty: 5,
+    maxRenewals: 2,
+    finePerDay: 2,
+    reservationHoldDays: 3
+  };
+
+  /* ---- books ---- */
+  const books = SEED_BOOKS.map((r, i) => ({
+    id: 'BK' + String(i + 1).padStart(3, '0'),
+    isbn: r[0], title: r[1], subtitle: r[2], authors: r[3], publisher: r[4],
+    edition: r[5], volume: r[6], issueNo: r[7], year: r[8], category: r[9],
+    subject: r[10], language: r[11], shelf: r[12], type: r[13],
+    copiesCount: r[14],
+    addedOn: iso(addDays(today(), -(ri(520) + 60)))
+  }));
+
+  /* ---- copies ---- */
+  const copies = [];
+  let seq = 1;
+  books.forEach(b => {
+    for (let i = 0; i < b.copiesCount; i++) {
+      const damaged = rnd() < 0.05;
+      copies.push({
+        id: 'CP' + String(seq).padStart(4, '0'),
+        accession: 'LIB-2026-' + String(seq).padStart(3, '0'),
+        bookId: b.id,
+        condition: damaged ? 'Damaged' : 'Good',
+        status: damaged ? 'damaged' : 'available',
+        addedOn: b.addedOn
+      });
+      seq++;
+    }
+  });
+
+  /* ---- students ---- */
+  const students = [];
+  const usedNames = new Set();
+  for (let i = 0; i < 26; i++) {
+    const dept = DEPTS[ri(DEPTS.length)];
+    const year = 1 + ri(4);
+    const admYear = 26 - year + 1;
+    let name;
+    let guard = 0;
+    do { name = pick(FIRST_NAMES) + ' ' + pick(LAST_NAMES); } while (usedNames.has(name) && guard++ < 20);
+    usedNames.add(name);
+
+    const course = dept.code === 'MBA' ? 'MBA'
+                 : dept.code === 'COM' ? 'B.Com'
+                 : 'B.Tech';
+    const email = name.toLowerCase().replace(/[^a-z]+/g, '.') + '@college.edu.in';
+
+    students.push({
+      id: 'ST' + String(i + 1).padStart(3, '0'),
+      regNo: String(admYear) + dept.code + String(i + 1).padStart(3, '0'),
+      name,
+      dept: dept.name,
+      deptCode: dept.code,
+      course,
+      year,
+      semester: year * 2 - (rnd() < 0.5 ? 1 : 0),
+      email,
+      phone: '9' + String(100000000 + ri(899999999)).slice(0, 9),
+      status: rnd() < 0.92 ? 'Active' : 'Inactive',
+      joinedOn: iso(addDays(today(), -(ri(900) + 120)))
+    });
+  }
+
+  /* ---- faculty ---- */
+  const designations = ['Professor & HOD', 'Professor', 'Associate Professor', 'Assistant Professor'];
+  const faculty = [];
+  for (let i = 0; i < 10; i++) {
+    const dept = DEPTS[ri(DEPTS.length)];
+    let name;
+    let guard = 0;
+    do { name = 'Dr. ' + pick(FIRST_NAMES) + ' ' + pick(LAST_NAMES); } while (usedNames.has(name) && guard++ < 20);
+    usedNames.add(name);
+    faculty.push({
+      id: 'FA' + String(i + 1).padStart(3, '0'),
+      facultyId: 'FAC' + String(1001 + i),
+      name,
+      designation: designations[ri(designations.length)],
+      dept: dept.name,
+      deptCode: dept.code,
+      email: name.toLowerCase().replace(/[^a-z]+/g, '.').replace('dr.', '') + '@college.edu.in',
+      phone: '9' + String(100000000 + ri(899999999)).slice(0, 9),
+      status: 'Active',
+      joinedOn: iso(addDays(today(), -(ri(3000) + 400)))
+    });
+  }
+
+  /* ---- library staff ---- */
+  const staff = [
+    { id:'LS001', empId:'LIB-EMP-01', name:'Meera Krishnan',   role:'Chief Librarian',    email:'meera.krishnan@college.edu.in', phone:'9845012345', status:'Active' },
+    { id:'LS002', empId:'LIB-EMP-02', name:'Suresh Babu',      role:'Assistant Librarian', email:'suresh.babu@college.edu.in',    phone:'9845123456', status:'Active' },
+    { id:'LS003', empId:'LIB-EMP-03', name:'Anita Deshpande',  role:'Library Assistant',   email:'anita.d@college.edu.in',        phone:'9845234567', status:'Active' },
+    { id:'LS004', empId:'LIB-EMP-04', name:'Ravi Shankar',     role:'Library Assistant',   email:'ravi.s@college.edu.in',         phone:'9845345678', status:'Inactive' }
+  ];
+
+  /* ---- users / roles ---- */
+  const users = [
+    { id:'U001', name:'Admin User',       username:'admin',    role:'Administrator', email:'admin@college.edu.in',    status:'Active', lastLogin: iso(addDays(today(), -1)) },
+    { id:'U002', name:'Meera Krishnan',   username:'librarian',role:'Librarian',     email:'meera.krishnan@college.edu.in', status:'Active', lastLogin: iso(today()) },
+    { id:'U003', name:'Suresh Babu',      username:'asstlib',  role:'Librarian',     email:'suresh.babu@college.edu.in', status:'Active', lastLogin: iso(addDays(today(), -2)) },
+    { id:'U004', name:'Dr. Ramesh Iyer',  username:'faculty1', role:'Faculty',       email:'ramesh.iyer@college.edu.in', status:'Active', lastLogin: iso(addDays(today(), -5)) },
+    { id:'U005', name:'Aarav Sharma',     username:'student1', role:'Student',       email:'aarav.sharma@college.edu.in', status:'Active', lastLogin: iso(addDays(today(), -3)) },
+    { id:'U006', name:'Anita Deshpande',  username:'libasst',  role:'Librarian',     email:'anita.d@college.edu.in', status:'Active', lastLogin: iso(addDays(today(), -8)) }
+  ];
+
+  /* ---- loans ---- */
+  const members = [
+    ...students.filter(s => s.status === 'Active').map(s => ({ type:'student', id:s.id })),
+    ...faculty.filter(f => f.status === 'Active').map(f => ({ type:'faculty', id:f.id }))
+  ];
+
+  const availablePool = shuffle(copies.filter(c => c.status === 'available'));
+  const pool = availablePool.slice(0, 48);
+  const loans = [];
+  const activeCount = {};
+  let loanSeq = 1;
+
+  pool.forEach(c => {
+    let m = pick(members);
+    let guard = 0;
+    const limit = t => (t === 'faculty' ? 3 : 2);
+    while ((activeCount[m.type + m.id] || 0) >= limit(m.type) && guard++ < 12) m = pick(members);
+    activeCount[m.type + m.id] = (activeCount[m.type + m.id] || 0) + 1;
+
+    const issueDate = addDays(today(), -ri(78));
+    const loanDays = m.type === 'faculty' ? settings.facultyLoanDays : settings.studentLoanDays;
+    const dueDate = addDays(issueDate, loanDays);
+
+    let returnDate = null, status = 'issued', fine = 0;
+    if (rnd() < 0.56) {
+      const rd = addDays(issueDate, ri(loanDays + 9) + 1);
+      if (rd <= today()) {
+        returnDate = iso(rd);
+        status = 'returned';
+        fine = Math.max(0, daysBetween(iso(dueDate), iso(rd))) * settings.finePerDay;
+      }
+    }
+
+    loans.push({
+      id: 'LN' + String(loanSeq++).padStart(5, '0'),
+      copyId: c.id,
+      bookId: c.bookId,
+      memberType: m.type,
+      memberId: m.id,
+      issueDate: iso(issueDate),
+      dueDate: iso(dueDate),
+      returnDate,
+      status,
+      renewals: rnd() < 0.16 ? 1 : 0,
+      fine
+    });
+
+    if (!returnDate) c.status = 'issued';
+  });
+
+  /* ---- reservations ---- */
+  const reservations = [];
+  for (let i = 0; i < 7; i++) {
+    const b = pick(books);
+    const m = pick(members);
+    reservations.push({
+      id: 'RS' + String(i + 1).padStart(4, '0'),
+      bookId: b.id,
+      memberType: m.type,
+      memberId: m.id,
+      reservedOn: iso(addDays(today(), -ri(20))),
+      status: rnd() < 0.35 ? 'Fulfilled' : 'Pending'
+    });
+  }
+
+  /* ---- audit log ---- */
+  const logs = [
+    { id:'LG001', ts: iso(today()) + ' 09:14', user:'Meera Krishnan', role:'Librarian', action:'Issue Book', details:'Issued copy LIB-2026-017 to student 25IT003' },
+    { id:'LG002', ts: iso(today()) + ' 09:42', user:'Suresh Babu',    role:'Librarian', action:'Return Book', details:'Returned copy LIB-2026-041, fine ₹4 collected' },
+    { id:'LG003', ts: iso(addDays(today(), -1)) + ' 16:20', user:'Admin User', role:'Administrator', action:'Add Book', details:'Added new title "Learning PHP, MySQL & JavaScript"' },
+    { id:'LG004', ts: iso(addDays(today(), -1)) + ' 11:05', user:'Meera Krishnan', role:'Librarian', action:'Edit Member', details:'Updated contact details for student 24CSE007' },
+    { id:'LG005', ts: iso(addDays(today(), -2)) + ' 15:33', user:'Admin User', role:'Administrator', action:'Settings', details:'Updated fine per day from ₹1 to ₹2' },
+    { id:'LG006', ts: iso(addDays(today(), -3)) + ' 10:11', user:'Anita Deshpande', role:'Librarian', action:'Add Copy', details:'Registered 3 new copies for BK004' }
+  ];
+
+  return { version: 1, books, copies, students, faculty, staff, users, loans, reservations, logs, settings };
+}
+
+function loadDB() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.version === 1 && Array.isArray(parsed.books)) { DB = parsed; return; }
+    }
+  } catch (e) { /* ignore corrupt storage */ }
+  DB = buildData();
+  saveDB();
+}
+function saveDB() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(DB)); } catch (e) {}
+}
+
+/* ==========================================================================
+   4. DERIVED HELPERS
+   ========================================================================== */
+const bookById     = id => DB.books.find(b => b.id === id);
+const copyById     = id => DB.copies.find(c => c.id === id);
+const studentById  = id => DB.students.find(s => s.id === id);
+const facultyById  = id => DB.faculty.find(f => f.id === id);
+const memberById   = (type, id) => type === 'student' ? studentById(id) : facultyById(id);
+const memberName   = (type, id) => { const m = memberById(type, id); return m ? m.name : 'Unknown'; };
+const memberRef    = (type, id) => { const m = memberById(type, id); return m ? (m.regNo || m.facultyId) : '—'; };
+const memberDept   = (type, id) => { const m = memberById(type, id); return m ? m.dept : '—'; };
+
+const totalCopies     = bookId => DB.copies.filter(c => c.bookId === bookId).length;
+const availableCopies = bookId => DB.copies.filter(c => c.bookId === bookId && c.status === 'available').length;
+const issuedCopies    = bookId => DB.copies.filter(c => c.bookId === bookId && c.status === 'issued').length;
+const availableCopyList = bookId => DB.copies.filter(c => c.bookId === bookId && c.status === 'available');
+
+const activeLoans = () => DB.loans.filter(l => !l.returnDate);
+const isOverdue   = l => !l.returnDate && parseDate(l.dueDate) < today();
+const overdueDays = l => Math.max(0, daysBetween(l.dueDate, iso(today())));
+const loanFine    = l => l.returnDate
+  ? (l.fine || 0)
+  : overdueDays(l) * DB.settings.finePerDay;
+
+const activeLoansOf = (type, id) =>
+  DB.loans.filter(l => !l.returnDate && l.memberType === type && l.memberId === id);
+
+function nextAccession() {
+  const nums = DB.copies
+    .map(c => parseInt(String(c.accession).split('-').pop(), 10))
+    .filter(n => !isNaN(n));
+  const next = (nums.length ? Math.max(...nums) : 0) + 1;
+  return 'LIB-2026-' + String(next).padStart(3, '0');
+}
+function nextCopyId() {
+  const nums = DB.copies
+    .map(c => parseInt(String(c.id).replace(/\D/g, ''), 10))
+    .filter(n => !isNaN(n));
+  return 'CP' + String((nums.length ? Math.max(...nums) : 0) + 1).padStart(4, '0');
+}
+function nextLoanId() {
+  const nums = DB.loans.map(l => parseInt(String(l.id).replace(/\D/g, ''), 10)).filter(n => !isNaN(n));
+  return 'LN' + String((nums.length ? Math.max(...nums) : 0) + 1).padStart(5, '0');
+}
+function logAction(action, details) {
+  DB.logs.unshift({
+    id: 'LG' + String(DB.logs.length + 1).padStart(3, '0'),
+    ts: iso(today()) + ' ' + new Date().toTimeString().slice(0, 5),
+    user: 'Admin User', role: 'Administrator', action, details
+  });
+}
+
+/* ==========================================================================
+   5. UI STATE
+   ========================================================================== */
+const UI = {
+  page: {},
+  cat:      { q:'', cat:'', type:'', sort:'title' },
+  copies:   { q:'', status:'' },
+  stu:      { q:'', dept:'' },
+  fac:      { q:'', dept:'' },
+  staff:    { q:'' },
+  hist:     { q:'', status:'' },
+  ret:      { q:'' },
+  ren:      { q:'' },
+  resv:     { q:'' },
+  search:   { q:'', tab:'books' },
+  report:   { type:'inventory', from:'', to:'' },
+  logs:     { q:'' },
+  users:    { q:'' }
+};
+const ISS = { type:'student', member:null, book:null, copy:null };
+
+const getPage = key => UI.page[key] || 1;
+const setPage = (key, n) => { UI.page[key] = n; render(); };
+
+/* ==========================================================================
+   6. GENERIC RENDER HELPERS
+   ========================================================================== */
+function tbl(cols, rows, emptyMsg = 'No records found') {
+  if (!rows.length) return `<div class="empty">${esc(emptyMsg)}</div>`;
+  return `<div class="table-wrap"><table>
+    <thead><tr>${cols.map(c => `<th>${c.label}</th>`).join('')}</tr></thead>
+    <tbody>${rows.map(r => `<tr>${cols.map(c => `<td class="${c.cls || ''}">${c.cell(r)}</td>`).join('')}</tr>`).join('')}</tbody>
+  </table></div>`;
+}
+
+function pager(key, total, page, per, label) {
+  const pages = Math.max(1, Math.ceil(total / per));
+  const p = clamp(page, 1, pages);
+  const from = total ? (p - 1) * per + 1 : 0;
+  const to = Math.min(total, p * per);
+
+  let btns = '';
+  const start = Math.max(1, p - 2);
+  const end = Math.min(pages, start + 4);
+  if (p > 1) btns += `<button class="pg-btn" data-gopage="${p - 1}" data-key="${key}">‹</button>`;
+  for (let i = start; i <= end; i++) {
+    btns += `<button class="pg-btn ${i === p ? 'active' : ''}" data-gopage="${i}" data-key="${key}">${i}</button>`;
+  }
+  if (p < pages) btns += `<button class="pg-btn" data-gopage="${p + 1}" data-key="${key}">›</button>`;
+
+  return `<div class="pager">
+    <div>Showing <strong>${from}–${to}</strong> of <strong>${total}</strong> ${esc(label || 'records')}</div>
+    <div class="pager-btns">${btns}</div>
+  </div>`;
+}
+
+function statusBadge(status) {
+  const map = {
+    available: ['badge-green', 'Available'],
+    issued:    ['badge-amber', 'Issued'],
+    damaged:   ['badge-red', 'Damaged'],
+    lost:      ['badge-red', 'Lost'],
+    returned:  ['badge-gray', 'Returned'],
+    Active:    ['badge-green', 'Active'],
+    Inactive:  ['badge-gray', 'Inactive'],
+    Pending:   ['badge-amber', 'Pending'],
+    Fulfilled: ['badge-green', 'Fulfilled']
+  };
+  const [cls, label] = map[status] || ['badge-gray', status];
+  return `<span class="badge ${cls}">${esc(label)}</span>`;
+}
+
+/* ---------- toast ---------- */
+function toast(msg, type = 'ok') {
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.innerHTML = `<span>${type === 'ok' ? '✓' : type === 'err' ? '!' : 'i'}</span>${esc(msg)}`;
+  $('#toast-root').appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateY(8px)'; }, 2500);
+  setTimeout(() => el.remove(), 2900);
+}
+
+/* ---------- modal ---------- */
+function openModal({ title, body, footer, width, onMount }) {
+  $('#modal-root').innerHTML = `
+    <div class="modal-backdrop" data-backdrop>
+      <div class="modal" style="${width ? `width:min(${width}px,100%)` : ''}">
+        <div class="modal-head">
+          <div class="modal-title">${esc(title)}</div>
+          <button class="modal-close" data-close>✕</button>
+        </div>
+        <div class="modal-body">${body}</div>
+        ${footer ? `<div class="modal-foot">${footer}</div>` : ''}
+      </div>
+    </div>`;
+  const root = $('#modal-root');
+  root.querySelector('[data-backdrop]').addEventListener('click', e => {
+    if (e.target.hasAttribute('data-backdrop')) closeModal();
+  });
+  root.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeModal));
+  if (onMount) onMount(root);
+}
+function closeModal() { $('#modal-root').innerHTML = ''; }
+
+/* ---------- CSV ---------- */
+function downloadCSV(filename, rows) {
+  const csv = rows.map(r => r.map(v => {
+    const s = String(v ?? '');
+    return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }).join(',')).join('\n');
+  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1200);
+  toast('Exported ' + filename + ' (' + (rows.length - 1) + ' rows)');
+}
+
+/* ==========================================================================
+   7. NAVIGATION
+   ========================================================================== */
+const _P={
+grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+book:'<path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2V5z"/><path d="M4 19a2 2 0 012-2h13"/>',
+copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/>',
+pen:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4 12.5-12.5z"/>',
+building:'<path d="M4 21V5l8-3 8 3v16"/><path d="M9 21v-5h6v5M9 9h.01M15 9h.01M9 13h.01M15 13h.01"/>',
+tag:'<path d="M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L3 13V3h10l7.6 7.6a2 2 0 010 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/>',
+cap:'<path d="M2 9l10-5 10 5-10 5L2 9z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/>',
+user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/>',
+users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0"/><path d="M16 4.6a3.5 3.5 0 010 6.8M18 14.2a6.5 6.5 0 013.5 5.8"/>',
+tool:'<path d="M14.7 6.3a4 4 0 005 5L21 13l-8 8a2.1 2.1 0 01-3-3l8-8-1.3-1.7z"/>',
+out:'<path d="M7 17L17 7M8 7h9v9"/>',
+in:'<path d="M17 7L7 17M16 17H7V8"/>',
+refresh:'<path d="M21 12a9 9 0 01-15.5 6.2L3 16M3 12a9 9 0 0115.5-6.2L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/>',
+clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
+chart:'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',
+cog:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z"/>',
+sliders:'<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+file:'<path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8l-5-5z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+check:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/>',
+alert:'<path d="M10.3 3.9L2.4 18a2 2 0 001.7 3h15.8a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0zM12 9v4M12 17h.01"/>',
+bell:'<path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0"/>',
+menu:'<path d="M4 6h16M4 12h16M4 18h16"/>'};
+const _M={'▦':'grid','▤':'book','▣':'copy','✍':'pen','◈':'building','◉':'tag','🎓':'cap','👤':'user','🛠':'tool','↗':'out','↙':'in','⟳':'refresh','🕐':'clock','☰':'list','🔍':'search','📊':'chart','⚙':'cog','🔧':'sliders','📜':'file','📚':'book','✅':'check','👥':'users','⏰':'clock','⚠':'alert','📤':'out','📥':'in','🔔':'bell'};
+function svgIcon(c){const k=_M[c];return k?`<svg class="i" viewBox="0 0 24 24">${_P[k]}</svg>`:c}
+
+const NAV = [
+  { label:'Overview', items:[ ['dashboard','Dashboard','▦'] ] },
+  { label:'Library Management', items:[
+    ['catalogue','Book Catalogue','▤'],
+    ['copies','Book Copies','▣'],
+    ['authors','Authors','✍'],
+    ['publishers','Publishers','◈'],
+    ['categories','Categories','◉']
+  ]},
+  { label:'Members', items:[
+    ['students','Students','🎓'],
+    ['faculty','Faculty','👤'],
+    ['staff','Library Staff','🛠']
+  ]},
+  { label:'Circulation', items:[
+    ['issue','Issue Book','↗'],
+    ['return','Return Book','↙'],
+    ['renew','Renew Book','⟳'],
+    ['reservations','Reservations','🕐'],
+    ['history','Transaction History','☰']
+  ]},
+  { label:'Discovery', items:[ ['search','Search Centre','🔍'] ] },
+  { label:'Reports', items:[ ['reports','Reports & Analytics','📊'] ] },
+  { label:'System', items:[
+    ['users','User Management','⚙'],
+    ['settings','Library Settings','🔧'],
+    ['logs','Activity Logs','📜']
+  ]}
+];
+
+const ROUTE_TITLES = {};
+NAV.forEach(g => g.items.forEach(([id, label]) => ROUTE_TITLES[id] = label));
+
+function renderNav() {
+  $('#nav').innerHTML = NAV.map(g => `
+    <div class="nav-section">${g.label}</div>
+    ${g.items.map(([id, label, ico]) =>
+      `<div class="nav-item" data-go="${id}"><span class="nav-ico">${svgIcon(ico)}</span><span>${label}</span></div>`
+    ).join('')}
+  `).join('');
+}
+
+function parseHash() {
+  const h = location.hash.replace(/^#\/?/, '');
+  const parts = h.split('/').filter(Boolean);
+  return { route: parts[0] || 'dashboard', param: parts[1] ? decodeURIComponent(parts[1]) : null };
+}
+function go(route, param) {
+  location.hash = '#/' + route + (param ? '/' + encodeURIComponent(param) : '');
+}
+
+/* ==========================================================================
+   8. PAGE RENDERERS
+   ========================================================================== */
+
+/* ---------------------------------------------------------------- Dashboard */
+function pageDashboard() {
+  const totalTitles   = DB.books.length;
+  const totalCopyN    = DB.copies.length;
+  const availN        = DB.copies.filter(c => c.status === 'available').length;
+  const issuedN       = activeLoans().length;
+  const overdueN      = DB.loans.filter(isOverdue).length;
+  const activeMembers = DB.students.filter(s => s.status === 'Active').length
+                      + DB.faculty.filter(f => f.status === 'Active').length;
+  const pendingResv   = DB.reservations.filter(r => r.status === 'Pending').length;
+  const finesOutstanding = DB.loans.filter(isOverdue).reduce((a, l) => a + loanFine(l), 0);
+  const finesCollected   = DB.loans.reduce((a, l) => a + (l.fine || 0), 0);
+
+  /* monthly chart data — last 6 months */
+  const months = [];
+  for (let i = 5; i >= 0; i--) {
+    const d = new Date();
+    d.setDate(1);
+    d.setMonth(d.getMonth() - i);
+    months.push(d);
+  }
+  const labels = months.map(d => d.toLocaleDateString('en-GB', { month: 'short' }));
+  const values = months.map(m => DB.loans.filter(l => {
+    const d = parseDate(l.issueDate);
+    return d && d.getMonth() === m.getMonth() && d.getFullYear() === m.getFullYear();
+  }).length);
+
+  /* recent transactions */
+  const recent = DB.loans.slice().sort((a, b) => (b.issueDate < a.issueDate ? -1 : 1)).slice(0, 6);
+
+  /* overdue list */
+  const overdueList = DB.loans.filter(isOverdue)
+    .sort((a, b) => (a.dueDate < b.dueDate ? -1 : 1)).slice(0, 6);
+
+  /* popular books */
+  const counts = {};
+  DB.loans.forEach(l => counts[l.bookId] = (counts[l.bookId] || 0) + 1);
+  const popular = Object.entries(counts)
+    .sort((a, b) => b[1] - a[1]).slice(0, 5)
+    .map(([id, n]) => ({ book: bookById(id), n })).filter(x => x.book);
+
+  const stat = (ico, bg, fg, label, value, sub) => `
+    <div class="stat">
+      <div class="stat-ico" style="background:${bg};color:${fg}">${svgIcon(ico)}</div>
+      <div style="min-width:0">
+        <div class="stat-label">${label}</div>
+        <div class="stat-value">${value}</div>
+        <div class="stat-sub">${sub}</div>
+      </div>
+    </div>`;
+
+  return `
+    <div class="page-head">
+      <div>
+        <h1>Dashboard</h1>
+        <p>${esc(DB.settings.collegeName)} · ${esc(DB.settings.libraryName)} · Academic Year ${esc(DB.settings.academicYear)}</p>
+      </div>
+      <div class="head-actions">
+        <button class="btn" data-act="quick-export">⬇ Export Summary</button>
+        <button class="btn btn-primary" data-go="issue">↗ Issue Book</button>
+      </div>
+    </div>
+
+    <div class="grid-4">
+      ${stat('📚', '#e8eef8', '#1b3a6e', 'Total Titles', totalTitles, totalCopyN + ' physical copies')}
+      ${stat('✅', '#dcfce7', '#15803d', 'Available Copies', availN, issuedN + ' currently issued')}
+      ${stat('👥', '#fdf3e1', '#8a5a0c', 'Active Members', activeMembers, DB.students.length + ' students · ' + DB.faculty.length + ' faculty')}
+      ${stat('⏰', '#fee2e2', '#b91c1c', 'Overdue Books', overdueN, money(finesOutstanding) + ' pending fine')}
+    </div>
+
+    <div class="grid-4">
+      ${stat('🕐', '#fef3c7', '#b45309', 'Pending Reservations', pendingResv, 'awaiting available copy')}
+      ${stat('💰', '#dcfce7', '#15803d', 'Fines Collected', money(finesCollected), 'all time')}
+      ${stat('📖', '#e3ecf8', '#0369a1', 'Copies Issued Today', DB.loans.filter(l => l.issueDate === iso(today())).length, 'issued since midnight')}
+      ${stat('🔁', '#f1f5f9', '#475569', 'Total Transactions', DB.loans.length, 'since system start')}
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Monthly Borrowing Trend</div>
+            <div class="card-sub">Issues recorded per month</div>
+          </div>
+          <span class="badge badge-blue">Last 6 months</span>
+        </div>
+        <div class="card-body">
+          <canvas id="chart" style="width:100%;height:230px;display:block"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">Most Borrowed Titles</div>
+          <button class="btn btn-sm" data-go="reports">All reports</button>
+        </div>
+        <div class="card-body" style="padding:8px 0">
+          ${popular.length ? popular.map(({ book, n }, i) => `
+            <div style="display:flex;align-items:center;gap:12px;padding:9px 17px;border-bottom:1px solid #f4f7fb">
+              <div style="width:24px;height:24px;border-radius:7px;background:#f3f6fb;color:#1b3a6e;
+                          display:grid;place-items:center;font-size:11px;font-weight:800;flex:none">${i + 1}</div>
+              <div style="min-width:0;flex:1">
+                <div class="t-main" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(book.title)}</div>
+                <div class="t-sub">${esc(book.authors)}</div>
+              </div>
+              <span class="badge badge-gray">${n}×</span>
+            </div>`).join('') : '<div class="empty">No borrowing data yet</div>'}
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Recent Transactions</div>
+        <button class="btn btn-sm" data-go="history">View all</button>
+      </div>
+      <div class="card-body tight">
+        ${tbl([
+          { label:'Transaction', cell:l => `<div class="t-main">${esc(l.id)}</div><div class="t-sub">${fmtDate(l.issueDate)}</div>` },
+          { label:'Book', cell:l => { const b = bookById(l.bookId); return `<div class="t-main">${esc(b ? b.title : 'Unknown')}</div><div class="t-sub">${esc(l.copyId)}</div>`; } },
+          { label:'Member', cell:l => `<div class="t-main">${esc(memberName(l.memberType, l.memberId))}</div><div class="t-sub">${esc(memberRef(l.memberType, l.memberId))}</div>` },
+          { label:'Due Date', cell:l => `<span class="${isOverdue(l) ? 'nowrap' : ''}">${fmtDate(l.dueDate)}</span>` },
+          { label:'Status', cell:l => statusBadge(isOverdue(l) ? 'overdue' : l.status) },
+          { label:'Fine', cls:'right', cell:l => loanFine(l) ? `<strong style="color:#b91c1c">${money(loanFine(l))}</strong>` : '<span class="soft">—</span>' }
+        ], recent, 'No transactions recorded')}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Overdue Books</div>
+        <button class="btn btn-sm" data-act="export-overdue">⬇ Export</button>
+      </div>
+      <div class="card-body tight">
+        ${tbl([
+          { label:'Book', cell:l => { const b = bookById(l.bookId); return `<div class="t-main">${esc(b ? b.title : '—')}</div><div class="t-sub">${esc(l.copyId)}</div>`; } },
+          { label:'Borrower', cell:l => `<div class="t-main">${esc(memberName(l.memberType, l.memberId))}</div><div class="t-sub">${esc(memberRef(l.memberType, l.memberId))}</div>` },
+          { label:'Due Date', cell:l => fmtDate(l.dueDate) },
+          { label:'Days Late', cell:l => `<span class="badge badge-red">${overdueDays(l)} days</span>` },
+          { label:'Fine', cls:'right', cell:l => `<strong style="color:#b91c1c">${money(loanFine(l))}</strong>` }
+        ], overdueList, 'No overdue books — everything is on time 🎉')}
+      </div>
+    </div>`;
+}
+
+function initDashboard() {
+  const canvas = $('#chart');
+  if (!canvas) return;
+  const months = [];
+  for (let i = 5; i >= 0; i--) {
+    const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - i); months.push(d);
+  }
+  const labels = months.map(d => d.toLocaleDateString('en-GB', { month: 'short' }));
+  const values = months.map(m => DB.loans.filter(l => {
+    const d = parseDate(l.issueDate);
+    return d && d.getMonth() === m.getMonth() && d.getFullYear() === m.getFullYear();
+  }).length);
+  requestAnimationFrame(() => drawBarChart(canvas, labels, values));
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  r = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function drawBarChart(canvas, labels, values) {
+  const dpr = window.devicePixelRatio || 1;
+  const W = canvas.clientWidth || 600;
+  const H = canvas.clientHeight || 230;
+  canvas.width = W * dpr;
+  canvas.height = H * dpr;
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+
+  const pad = { l: 38, r: 10, t: 16, b: 28 };
+  const cw = W - pad.l - pad.r;
+  const ch = H - pad.t - pad.b;
+  const max = Math.max(...values, 1);
+  const step = Math.max(1, Math.ceil(max / 4));
+  const top = step * 4;
+
+  ctx.strokeStyle = '#eef2f7';
+  ctx.lineWidth = 1;
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '11px "Segoe UI", sans-serif';
+  ctx.textAlign = 'right';
+
+  for (let i = 0; i <= 4; i++) {
+    const y = pad.t + ch - (ch / 4) * i;
+    ctx.beginPath();
+    ctx.moveTo(pad.l, y);
+    ctx.lineTo(W - pad.r, y);
+    ctx.stroke();
+    ctx.fillText(String(step * i), pad.l - 8, y + 4);
+  }
+
+  const bw = cw / values.length;
+  const barW = Math.min(28, bw * 0.55);
+
+  values.forEach((v, i) => {
+    const x = pad.l + bw * i + (bw - barW) / 2;
+    const bh = (v / top) * ch;
+    const y = pad.t + ch - bh;
+    const g = ctx.createLinearGradient(0, y, 0, y + Math.max(bh, 2));
+    g.addColorStop(0, '#244c8f');
+    g.addColorStop(1, '#c9d6ec');
+    ctx.fillStyle = g;
+    roundRect(ctx, x, y, barW, Math.max(bh, 2), 5);
+    ctx.fill();
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.textAlign = 'center';
+    ctx.font = '10.5px "Segoe UI", sans-serif';
+    ctx.fillText(labels[i], x + barW / 2, H - 9);
+
+    if (v > 0) {
+      ctx.fillStyle = '#475569';
+      ctx.font = '600 10.5px "Segoe UI", sans-serif';
+      ctx.fillText(String(v), x + barW / 2, y - 5);
+    }
+  });
+}
+
+/* ---------------------------------------------------------------- Catalogue */
+function pageCatalogue() {
+  const f = UI.cat;
+  let rows = DB.books.filter(b => {
+    if (f.q) {
+      const s = [b.title, b.subtitle, b.isbn, b.authors, b.publisher, b.category, b.subject]
+        .join(' ').toLowerCase();
+      if (!s.includes(f.q.toLowerCase())) return false;
+    }
+    if (f.cat && b.category !== f.cat) return false;
+    if (f.type && b.type !== f.type) return false;
+    return true;
+  });
+
+  const sorters = {
+    title:  (a, b) => a.title.localeCompare(b.title),
+    year:   (a, b) => b.year - a.year,
+    avail:  (a, b) => availableCopies(b.id) - availableCopies(a.id),
+    copies: (a, b) => totalCopies(b.id) - totalCopies(a.id)
+  };
+  rows.sort(sorters[f.sort] || sorters.title);
+
+  const per = 10;
+  const pages = Math.max(1, Math.ceil(rows.length / per));
+  const page = clamp(getPage('catalogue'), 1, pages);
+  const slice = rows.slice((page - 1) * per, page * per);
+  const cats = [...new Set(DB.books.map(b => b.category))].sort();
+
+  const cols = [
+    { label:'Book', cell:b => `<div class="t-main">${esc(b.title)}</div>
+        <div class="t-sub">${esc(b.authors)}${b.subtitle && b.subtitle !== '—' ? ' · ' + esc(b.subtitle) : ''}</div>` },
+    { label:'ISBN', cell:b => `<span class="mono">${esc(b.isbn)}</span>` },
+    { label:'Publisher', cell:b => `<div>${esc(b.publisher)}</div>
+        <div class="t-sub">${esc(b.edition)} · ${b.year}</div>` },
+    { label:'Category', cell:b => `<span class="badge badge-gray">${esc(b.category)}</span>` },
+    { label:'Copies', cell:b => {
+        const a = availableCopies(b.id), t = totalCopies(b.id);
+        const pct = t ? Math.round((a / t) * 100) : 0;
+        return `<div class="copies"><span class="copies-num">${a} / ${t}</span>
+          <div class="bar"><i style="width:${pct}%"></i></div></div>`;
+      }},
+    { label:'', cls:'right', cell:b => `<div class="row-actions">
+        <button class="btn btn-sm" data-act="view-book" data-id="${b.id}">View</button>
+        <button class="btn btn-sm" data-act="edit-book" data-id="${b.id}">Edit</button>
+        <button class="btn btn-sm btn-danger" data-act="del-book" data-id="${b.id}">Delete</button>
+      </div>` }
+  ];
+
+  return `
+    <div class="page-head">
+      <div>
+        <h1>Book Catalogue</h1>
+        <p>${DB.books.length} titles · ${DB.copies.length} physical copies registered</p>
+      </div>
+      <div class="head-actions">
+        <button class="btn" data-act="export-catalogue">⬇ Export CSV</button>
+        <button class="btn btn-primary" data-act="add-book">+ Add Book</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="toolbar">
+        <div class="search-field">
+          <input class="input" id="cat-q" placeholder="Search title, ISBN, author, publisher…"
+                 value="${esc(f.q)}" autocomplete="off">
+        </div>
+        <select class="select" id="cat-cat">
+          <option value="">All Categories</option>
+          ${cats.map(c => `<option ${f.cat === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
+        </select>
+        <select class="select" id="cat-type">
+          <option value="">All Types</option>
+          <option value="Book" ${f.type === 'Book' ? 'selected' : ''}>Book</option>
+          <option value="Journal" ${f.type === 'Journal' ? 'selected' : ''}>Journal / Periodical</option>
+        </select>
+        <select class="select" id="cat-sort">
+          <option value="title"  ${f.sort === 'title' ? 'selected' : ''}>Sort: Title A–Z</option>
+          <option value="year"   ${f.sort === 'year' ? 'selected' : ''}>Sort: Newest first</option>
+          <option value="avail"  ${f.sort === 'avail' ? 'selected' : ''}>Sort: Most available</option>
+          <option value="copies" ${f.sort === 'copies' ? 'selected' : ''}>Sort: Most copies</option>
+        </select>
+      </div>
+      <div class="card-body tight">
+        ${tbl(cols, slice, 'No books match your filters')}
+      </div>
+      ${pager('catalogue', rows.length, page, per, 'titles')}
+    </div>`;
+}
+
+function initCatalogue() {
+  const f = UI.cat;
+  const bind = (id, key, ev = 'input') => {
+    const el = $('#' + id);
+    if (!el) return;
+    el.addEventListener(ev, () => {
+      const pos = el.selectionStart;
+      f[key] = el.value;
+      UI.page.catalogue = 1;
+      render();
+      const again = $('#' + id);
+      if (again) { again.focus(); try { again.setSelectionRange(pos, pos); } catch (e) {} }
+    });
+  };
+  bind('cat-q', 'q');
+  bind('cat-cat', 'cat', 'change');
+  bind('cat-type', 'type', 'change');
+  bind('cat-sort', 'sort', 'change');
+}
+
+/* ------------------------------------------------------------------- Copies */
+function pageCopies() {
+  const f = UI.copies;
+  let rows = DB.copies.filter(c => {
+    const b = bookById(c.bookId);
+    if (f.q) {
+      const s = [c.accession, c.id, b ? b.title : '', b ? b.isbn : ''].join(' ').toLowerCase();
+      if (!s.includes(f.q.toLowerCase())) return false;
+    }
+    if (f.status && c.status !== f.status) return false;
+    return true;
+  });
+
+  const per = 12;
+  const pages = Math.max(1, Math.ceil(rows.length / per));
+  const page = clamp(getPage('copies'), 1, pages);
+  const slice = rows.slice((page - 1) * per, page * per);
+
+  const cols = [
+    { label:'Accession No.', cell:c => `<span class="mono">${esc(c.accession)}</span>` },
+    { label:'Book Title', cell:c => { const b = bookById(c.bookId);
+        return `<div class="t-main">${esc(b ? b.title : 'Unknown')}</div>
+                <div class="t-sub">${esc(b ? b.authors : '')}</div>`; } },
+    { label:'Shelf', cell:c => { const b = bookById(c.bookId); return esc(b ? b.shelf : '—'); } },
+    { label:'Condition', cell:c => c.condition === 'Good'
+        ? '<span class="badge badge-green">Good</span>'
+        : '<span class="badge badge-red">Damaged</span>' },
+    { label:'Status', cell:c => statusBadge(c.status) },
+    { label:'', cls:'right', cell:c => {
+        const l = DB.loans.find(x => x.copyId === c.id && !x.returnDate);
+        return l
+          ? `<button class="btn btn-sm" data-act="view-loan" data-id="${l.id}">Borrower</button>`
+          : `<button class="btn btn-sm" data-act="view-book" data-id="${c.bookId}">Book</button>`;
+      }}
+  ];
+
+  const counts = {
+    available: DB.copies.filter(c => c.status === 'available').length,
+    issued: DB.copies.filter(c => c.status === 'issued').length,
+    damaged: DB.copies.filter(c => c.status === 'damaged').length
+  };
+
+  return `
+    <div class="page-head">
+      <div>
+        <h1>Book Copies</h1>
+        <p>Every physical copy has its own accession number and independent status</p>
+      </div>
+      <div class="head-actions">
+        <button class="btn" data-act="export-copies">⬇ Export CSV</button>
+      </div>
+    </div>
+
+    <div class="grid-3" style="margin-bottom:14px">
+      <div class="stat"><div class="stat-ico" style="background:#dcfce7;color:#15803d">${svgIcon("✅")}</div>
+        <div><div class="stat-label">Available</div><div class="stat-value">${counts.available}</div></div></div>
+      <div class="stat"><div class="stat-ico" style="background:#fef3c7;color:#b45309">${svgIcon("📤")}</div>
+        <div><div class="stat-label">Issued</div><div class="stat-value">${counts.issued}</div></div></div>
+      <div class="stat"><div class="stat-ico" style="background:#fee2e2;color:#b91c1c">${svgIcon("⚠")}</div>
+        <div><div class="stat-label">Damaged / Lost</div><div class="stat-value">${counts.damaged}</div></div></div>
+    </div>
+
+    <div class="card">
+      <div class="toolbar">
+        <div class="search-field">
+          <input class="input" id="cop-q" placeholder="Search accession number or book title…"
+                 value="${esc(f.q)}" autocomplete="off">
+        </div>
+        <select class="select" id="cop-status">
+          <option value="">All Statuses</option>
+          <option value="available" ${f.status === 'available' ? 'selected' : ''}>Available</option>
+          <option value="issued"    ${f.status === 'issued' ? 'selected' : ''}>Issued</option>
+          <option value="damaged"   ${f.status === 'damaged' ? 'selected' : ''}>Damaged</option>
+        </select>
+      </div>
+      <div class="card-body tight">
+        ${tbl(cols, slice, 'No copies match your filters')}
+      </div>
+      ${pager('copies', rows.length, page, per, 'copies')}
+    </div>`;
+}
+
+function initCopies() {
+  const f = UI.copies;
+  const bind = (id, key, ev = 'input') => {
+    const el = $('#' + id);
+    if (!el) return;
+    el.addEventListener(ev, () => {
+      const pos = el.selectionStart;
+      f[key] = el.value;
+      UI.page.copies = 1;
+      render();
+      const again = $('#' + id);
+      if (again) { again.focus(); try { again.setSelectionRange(pos, pos); } catch (e) {} }
+    });
+  };
+  bind('cop-q', 'q');
+  bind('cop-status', 'status', 'change');
+}
+
+/* --------------------------------------------------- Authors / Publishers / Categories */
+function pageAuthors() {
+  const map = {};
+  DB.books.forEach(b => {
+    String(b.authors).split(';').map(s => s.trim()).filter(Boolean).forEach(a => {
+      if (!map[a]) map[a] = { name: a, titles: 0, copies: 0 };
+      map[a].titles++;
+      map[a].copies += totalCopies(b.id);
+    });
+  });
+  const rows = Object.values(map).sort((a, b) => b.titles - a.titles || a.name.localeCompare(b.name));
+
+  return `
+    <div class="page-head">
+      <div><h1>Authors</h1><p>${rows.length} distinct authors across the catalogue</p></div>
+      <div class="head-actions"><button class="btn" data-act="export-authors">⬇ Export CSV</button></div>
+    </div>
+    <div class="card">
+      <div class="card-body tight">
+        ${tbl([
+          { label:'Author', cell:a => `<div class="t-main">${esc(a.name)}</div>` },
+          { label:'Titles', cls:'right', cell:a => `<span class="badge badge-blue">${a.titles}</span>` },
+          { label:'Physical Copies', cls:'right', cell:a => `<span class="badge badge-gray">${a.copies}</span>` }
+        ], rows, 'No authors recorded')}
+      </div>
+    </div>`;
+}
+
+function pagePublishers() {
+  const map = {};
+  DB.books.forEach(b => {
+    const p = b.publisher;
+    if (!map[p]) map[p] = { name: p, titles: 0, copies: 0, avail: 0 };
+    map[p].titles++;
+    map[p].copies += totalCopies(b.id);
+    map[p].avail += availableCopies(b.id);
+  });
+  const rows = Object.values(map).sort((a, b) => b.titles - a.titles || a.name.localeCompare(b.name));
+
+  return `
+    <div class="page-head">
+      <div><h1>Publishers</h1><p>${rows.length} publishers represented in the library</p></div>
+      <div class="head-actions"><button class="btn" data-act="export-publishers">⬇ Export CSV</button></div>
+    </div>
+    <div class="card">
+      <div class="card-body tight">
+        ${tbl([
+          { label:'Publisher', cell:p => `<div class="t-main">${esc(p.name)}</div>` },
+          { label:'Titles', cls:'right', cell:p => `<span class="badge badge-blue">${p.titles}</span>` },
+          { label:'Total Copies', cls:'right', cell:p => p.copies },
+          { label:'Available', cls:'right', cell:p => `<span class="badge badge-green">${p.avail}</span>` }
+        ], rows, 'No publishers recorded')}
+      </div>
+    </div>`;
+}
+
+function pageCategories() {
+  const map = {};
+  DB.books.forEach(b => {
+    const c = b.category;
+    if (!map[c]) map[c] = { name: c, titles: 0, copies: 0, avail: 0 };
+    map[c].titles++;
+    map[c].copies += totalCopies(b.id);
+    map[c].avail += availableCopies(b.id);
+  });
+  const rows = Object.values(map).sort((a, b) => b.titles - a.titles);
+
+  return `
+    <div class="page-head">
+      <div><h1>Categories</h1><p>Subject-wise breakdown of the catalogue</p></div>
+    </div>
+    <div class="grid-3">
+      ${rows.map(c => `
+        <div class="card" style="margin-bottom:0">
+          <div class="card-body">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+              <div class="card-title">${esc(c.name)}</div>
+              <span class="badge badge-blue">${c.titles} titles</span>
+            </div>
+            <div style="margin-top:12px;display:flex;gap:18px">
+              <div><div class="stat-label">Copies</div><div style="font-size:19px;font-weight:800">${c.copies}</div></div>
+              <div><div class="stat-label">Available</div><div style="font-size:19px;font-weight:800;color:#15803d">${c.avail}</div></div>
+            </div>
+            <div class="bar" style="margin-top:12px"><i style="width:${c.copies ? Math.round(c.avail / c.copies * 100) : 0}%"></i></div>
+          </div>
+        </div>`).join('')}
+    </div>`;
+}
+
+/* ------------------------------------------------------------------ Students */
+function pageStudents() {
+  const f = UI.stu;
+  let rows = DB.students.filter(s => {
+    if (f.q) {
+      const str = [s.name, s.regNo, s.dept, s.course].join(' ').toLowerCase();
+      if (!str.includes(f.q.toLowerCase())) return false;
+    }
+    if (f.dept && s.dept !== f.dept) return false;
+    return true;
+  });
+
+  const per = 10;
+  const pages = Math.max(1, Math.ceil(rows.length / per));
+  const page = clamp(getPage('students'), 1, pages);
+  const slice = rows.slice((page - 1) * per, page * per);
+  const depts = [...new Set(DB.students.map(s => s.dept))].sort();
+
+  const cols = [
+    { label:'Student', cell:s => `<div class="t-main">${esc(s.name)}</div>
+        <div class="t-sub">${esc(s.regNo)}</div>` },
+    { label:'Department', cell:s => `<div>${esc(s.dept)}</div>
+        <div class="t-sub">${esc(s.course)} · Year ${s.year} · Sem ${s.semester}</div>` },
+    { label:'Contact', cell:s => `<div style="font-size:12.5px">${esc(s.email)}</div>
+        <div class="t-sub">${esc(s.phone)}</div>` },
+    { label:'Borrowed', cell:s => {
+        const n = activeLoansOf('student', s.id).length;
+        const over = activeLoansOf('student', s.id).filter(isOverdue).length;
+        return `<span class="badge ${over ? 'badge-red' : n ? 'badge-amber' : 'badge-gray'}">${n} / ${DB.settings.maxBooksStudent}</span>`;
+      }},
+    { label:'Status', cell:s => statusBadge(s.status) },
+    { label:'', cls:'right', cell:s => `<div class="row-actions">
+        <button class="btn btn-sm" data-act="view-student" data-id="${s.id}">History</button>
+        <button class="btn btn-sm" data-act="edit-student" data-id="${s.id}">Edit</button>
+        <button class="btn btn-sm btn-danger" data-act="del-student" data-id="${s.id}">Delete</button>
+      </div>` }
+  ];
+
+  return `
+    <div class="page-head">
+      <div><h1>Students</h1><p>${DB.students.length} registered members · ${DB.students.filter(s => s.status === 'Active').length} active</p></div>
+      <div class="head-actions">
+        <button class="btn" data-act="export-students">⬇ Export CSV</button>
+        <button class="btn btn-primary" data-act="add-student">+ Add Student</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="toolbar">
+        <div class="search-field">
+          <input class="input" id="stu-q" placeholder="Search name, register number, department…"
+                 value="${esc(f.q)}" autocomplete="off">
+        </div>
+        <select class="select" id="stu-dept">
+          <option value="">All Departments</option>
+          ${depts.map(d => `<option ${f.dept === d ? 'selected' : ''}>${esc(d)}</option>`).join('')}
+        </select>
+      </div>
+      <div class="card-body tight">
+        ${tbl(cols, slice, 'No students match your filters')}
+      </div>
+      ${pager('students', rows.length, page, per, 'students')}
+    </div>`;
+}
+
+function initStudents() {
+  const f = UI.stu;
+  const bind = (id, key, ev = 'input') => {
+    const el = $('#' + id);
+    if (!el) return;
+    el.addEventListener(ev, () => {
+      const pos = el.selectionStart;
+      f[key] = el.value;
+      UI.page.students = 1;
+      render();
+      const again = $('#' + id);
+      if (again) { again.focus(); try { again.setSelectionRange(pos, pos); } catch (e) {} }
+    });
+  };
+  bind('stu-q', 'q');
+  bind('stu-dept', 'dept', 'change');
+}
+
+/* ------------------------------------------------------------------- Faculty */
+function pageFaculty() {
+  const f = UI.fac;
+  let rows = DB.faculty.filter(x => {
+    if (f.q) {
+      const str = [x.name, x.facultyId, x.dept, x.designation].join(' ').toLowerCase();
+      if (!str.includes(f.q.toLowerCase())) return false;
+    }
+    if (f.dept && x.dept !== f.dept) return false;
+    return true;
+  });
+  const depts = [...new Set(DB.faculty.map(x => x.dept))].sort();
+
+  const cols = [
+    { label:'Faculty', cell:x => `<div class="t-main">${esc(x.name)}</div>
+        <div class="t-sub">${esc(x.facultyId)} · ${esc(x.designation)}</div>` },
+    { label:'Department', cell:x => esc(x.dept) },
+    { label:'Contact', cell:x => `<div style="font-size:12.5px">${esc(x.email)}</div>
+        <div class="t-sub">${esc(x.phone)}</div>` },
+    { label:'Borrowed', cell:x => {
+        const n = activeLoansOf('faculty', x.id).length;
+        return `<span class="badge ${n ? 'badge-amber' : 'badge-gray'}">${n} / ${DB.settings.maxBooksFaculty}</span>`;
+      }},
+    { label:'Status', cell:x => statusBadge(x.status) },
+    { label:'', cls:'right', cell:x => `<div class="row-actions">
+        <button class="btn btn-sm" data-act="view-faculty" data-id="${x.id}">History</button>
+        <button class="btn btn-sm" data-act="edit-faculty" data-id="${x.id}">Edit</button>
+      </div>` }
+  ];
+
+  return `
+    <div class="page-head">
+      <div><h1>Faculty</h1><p>${DB.faculty.length} faculty members with borrowing eligibility</p></div>
+      <div class="head-actions">
+        <button class="btn" data-act="export-faculty">⬇ Export CSV</button>
+        <button class="btn btn-primary" data-act="add-faculty">+ Add Faculty</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="toolbar">
+        <div class="search-field">
+          <input class="input" id="fac-q" placeholder="Search name, faculty ID, department…"
+                 value="${esc(f.q)}" autocomplete="off">
+        </div>
+        <select class="select" id="fac-dept">
+          <option value="">All Departments</option>
+          ${depts.map(d => `<option ${f.dept === d ? 'selected' : ''}>${esc(d)}</option>`).join('')}
+        </select>
+      </div>
+      <div class="card-body tight">
+        ${tbl(cols, rows, 'No faculty match your filters')}
+      </div>
+    </div>`;
+}
+
+function initFaculty() {
+  const f = UI.fac;
+  const bind = (id, key, ev = 'input') => {
+    const el = $('#' + id);
+    if (!el) return;
+    el.addEventListener(ev, () => {
+      const pos = el.selectionStart;
+      f[key] = el.value;
+      render();
+      const again = $('#' + id);
+      if (again) { again.focus(); try { again.setSelectionRange(pos, pos); } catch (e) {} }
+    });
+  };
+  bind('fac-q', 'q');
+  bind('fac-dept', 'dept', 'change');
+}
+
+/* --------------------------------------------------------------------- Staff */
+function pageStaff() {
+  const f = UI.staff;
+  const rows = DB.staff.filter(x => {
+    if (!f.q) return true;
+    return [x.name, x.empId, x.role, x.email].join(' ').toLowerCase().includes(f.q.toLowerCase());
+  });
+
+  return `
+    <div class="page-head">
+      <div><h1>Library Staff</h1><p>${DB.staff.length} staff accounts managing day-to-day circulation</p></div>
+    </div>
+    <div class="card">
+      <div class="toolbar">
+        <div class="search-field">
+          <input class="input" id="stf-q" placeholder="Search staff name or role…"
+                 value="${esc(f.q)}" autocomplete="off">
+        </div>
+      </div>
+      <div class="card-body tight">
+        ${tbl([
+          { label:'Staff Member', cell:x => `<div class="t-main">${esc(x.name)}</div>
+              <div class="t-sub">${esc(x.empId)}</div>` },
+          { label:'Role', cell:x => `<span class="badge badge-blue">${esc(x.role)}</span>` },
+          { label:'Contact', cell:x => `<div style="font-size:12.5px">${esc(x.email)}</div>
+              <div class="t-sub">${esc(x.phone)}</div>` },
+          { label:'Status', cell:x => statusBadge(x.status) }
+        ], rows, 'No staff match your search')}
+      </div>
+    </div>`;
+}
+function initStaff() {
+  const el = $('#stf-q');
+  if (!el) return;
+  el.addEventListener('input', () => {
+    const pos = el.selectionStart;
+    UI.staff.q = el.value;
+    render();
+    const again = $('#stf-q');
+    if (again) { again.focus(); try { again.setSelectionRange(pos, pos); } catch (e) {} }
+  });
+}
+
+/* ------------------------------------------------------------- Issue Book */
+function pageIssue() {
+  return `
+    <div class="page-head">
+      <div>
+        <h1>Issue Book</h1>
+        <p>Select a member, pick an available physical copy, and confirm the issue</p>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head"><div class="card-title">1 · Select Member</div></div>
+        <div class="card-body">
+          <div class="seg" id="issType">
+            <button class="seg-btn ${ISS.type === 'student' ? 'active' : ''}" data-iss-type="student">Student</button>
+            <button class="seg-btn ${ISS.type === 'faculty' ? 'active' : ''}" data-iss-type="faculty">Faculty</button>
+          </div>
+          <input class="input" id="issMemberSearch" placeholder="Search by name or register number…" autocomplete="off">
+          <div class="result-list" id="issMemberRes"></div>
+          <div id="issMemberCard"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div class="card-title">2 · Select Book</div></div>
+        <div class="card-body">
+          <input class="input" id="issBookSearch" placeholder="Search by title, ISBN or author…" autocomplete="off">
+          <div class="result-list" id="issBookRes"></div>
+          <div id="issBookCard"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="issSummary"></div>`;
+}
+
+function initIssue() {
+  ISS.type = ISS.type || 'student';
+  ISS.member = null; ISS.book = null; ISS.copy = null;
+
+  const typeBox = $('#issType');
+  if (typeBox) {
+    typeBox.addEventListener('click', e => {
+      const btn = e.target.closest('[data-iss-type]');
+      if (!btn) return;
+      ISS.type = btn.dataset.issType;
+      ISS.member = null; ISS.book = null; ISS.copy = null;
+      $$('#issType .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.issType === ISS.type));
+      $('#issMemberSearch').value = '';
+      $('#issBookSearch').value = '';
+      $('#issMemberRes').innerHTML = '';
+      $('#issBookRes').innerHTML = '';
+      $('#issMemberCard').innerHTML = '';
+      $('#issBookCard').innerHTML = '';
+      issSummary();
+      issMemberSearch();
+      issBookSearch();
+    });
+  }
+
+  const mSearch = $('#issMemberSearch');
+  if (mSearch) mSearch.addEventListener('input', issMemberSearch);
+  const bSearch = $('#issBookSearch');
+  if (bSearch) bSearch.addEventListener('input', issBookSearch);
+
+  issMemberSearch();
+  issBookSearch();
+  issSummary();
+}
+
+function issMemberSearch() {
+  const box = $('#issMemberRes');
+  if (!box) return;
+  const q = ($('#issMemberSearch')?.value || '').trim().toLowerCase();
+  const list = ISS.type === 'student' ? DB.students : DB.faculty;
+  const res = list.filter(m => {
+    const s = [m.name, m.regNo || m.facultyId, m.dept].join(' ').toLowerCase();
+    return !q || s.includes(q);
+  }).slice(0, 7);
+
+  box.innerHTML = res.length ? res.map(m => `
+    <div class="result-item" data-pick-member="${m.id}">
+      <div>
+        <div class="ri-main">${esc(m.name)}</div>
+        <div class="ri-sub">${esc(m.regNo || m.facultyId)} · ${esc(m.dept)}</div>
+      </div>
+      ${statusBadge(m.status)}
+    </div>`).join('') : `<div class="empty sm">No members found</div>`;
+}
+
+function issBookSearch() {
+  const box = $('#issBookRes');
+  if (!box) return;
+  const q = ($('#issBookSearch')?.value || '').trim().toLowerCase();
+  const res = DB.books.filter(b => {
+    if (!q) return true;
+    return [b.title, b.isbn, b.authors, b.publisher].join(' ').toLowerCase().includes(q);
+  }).slice(0, 7);
+
+  box.innerHTML = res.length ? res.map(b => {
+    const a = availableCopies(b.id);
+    return `<div class="result-item" data-pick-book="${b.id}">
+      <div>
+        <div class="ri-main">${esc(b.title)}</div>
+        <div class="ri-sub">${esc(b.authors)} · ${esc(b.isbn)}</div>
+      </div>
+      <span class="badge ${a ? 'badge-green' : 'badge-red'}">${a} available</span>
+    </div>`;
+  }).join('') : `<div class="empty sm">No books found</div>`;
+}
+
+function issMemberCard() {
+  const el = $('#issMemberCard');
+  if (!el) return;
+  if (!ISS.member) { el.innerHTML = ''; return; }
+  const m = memberById(ISS.type, ISS.member);
+  if (!m) { el.innerHTML = ''; return; }
+  const active = activeLoansOf(ISS.type, m.id);
+  const limit = ISS.type === 'faculty' ? DB.settings.maxBooksFaculty : DB.settings.maxBooksStudent;
+
+  el.innerHTML = `
+    <div class="pick-card">
+      <div class="pick-row"><span>Member</span><span>${esc(m.name)}</span></div>
+      <div class="pick-row"><span>ID</span><span>${esc(m.regNo || m.facultyId)}</span></div>
+      <div class="pick-row"><span>Department</span><span>${esc(m.dept)}</span></div>
+      <div class="pick-row"><span>Currently Borrowed</span>
+        <span>${active.length} / ${limit}</span></div>
+      ${active.length >= limit
+        ? `<div class="hint" style="border-color:#fecaca;background:#fef2f2;color:#b91c1c">
+             Borrowing limit reached. This member must return a book first.</div>`
+        : ''}
+    </div>`;
+}
+
+function issBookCard() {
+  const el = $('#issBookCard');
+  if (!el) return;
+  if (!ISS.book) { el.innerHTML = ''; return; }
+  const b = bookById(ISS.book);
+  if (!b) { el.innerHTML = ''; return; }
+  const copies = availableCopyList(b.id);
+
+  el.innerHTML = `
+    <div class="pick-card">
+      <div class="pick-row"><span>Title</span><span>${esc(b.title)}</span></div>
+      <div class="pick-row"><span>Authors</span><span>${esc(b.authors)}</span></div>
+      <div class="pick-row"><span>Shelf</span><span>${esc(b.shelf)}</span></div>
+      <div class="pick-row"><span>Available Copies</span><span>${copies.length}</span></div>
+      ${copies.length ? `
+        <div style="margin-top:10px">
+          <label class="field"><span>Select Physical Copy</span>
+            <select class="select" id="issCopySel">
+              <option value="">Choose an accession number…</option>
+              ${copies.map(c => `<option value="${c.id}">${esc(c.accession)} — ${esc(c.condition)}</option>`).join('')}
+            </select>
+          </label>
+        </div>`
+      : `<div class="hint" style="border-color:#fecaca;background:#fef2f2;color:#b91c1c">
+           No available copies for this title. Consider placing a reservation.</div>`}
+    </div>`;
+
+  const sel = $('#issCopySel');
+  if (sel) {
+    sel.addEventListener('change', () => {
+      ISS.copy = sel.value || null;
+      issSummary();
+    });
+  }
+}
+
+function issSummary() {
+  const el = $('#issSummary');
+  if (!el) return;
+
+  if (!ISS.member || !ISS.copy) {
+    el.innerHTML = `<div class="card-body muted">Select a member and an available physical copy to continue.</div>`;
+    return;
+  }
+
+  const m = memberById(ISS.type, ISS.member);
+  const b = bookById(ISS.book);
+  const c = copyById(ISS.copy);
+  const loanDays = ISS.type === 'faculty' ? DB.settings.facultyLoanDays : DB.settings.studentLoanDays;
+  const due = iso(addDays(today(), loanDays));
+  const active = activeLoansOf(ISS.type, m.id);
+  const limit = ISS.type === 'faculty' ? DB.settings.maxBooksFaculty : DB.settings.maxBooksStudent;
+  const blocked = m.status !== 'Active' || active.length >= limit;
+
+  el.innerHTML = `
+    <div class="card-head">
+      <div class="card-title">3 · Confirm Issue</div>
+      <span class="badge badge-blue">${loanDays} day loan period</span>
+    </div>
+    <div class="card-body">
+      <div class="detail-grid">
+        <div class="dg-item"><span class="dg-label">Member</span>
+          <span class="dg-value">${esc(m.name)}</span></div>
+        <div class="dg-item"><span class="dg-label">Member ID</span>
+          <span class="dg-value">${esc(m.regNo || m.facultyId)}</span></div>
+        <div class="dg-item"><span class="dg-label">Book</span>
+          <span class="dg-value">${esc(b.title)}</span></div>
+        <div class="dg-item"><span class="dg-label">Accession Number</span>
+          <span class="dg-value mono">${esc(c.accession)}</span></div>
+        <div class="dg-item"><span class="dg-label">Issue Date</span>
+          <span class="dg-value">${fmtDate(iso(today()))}</span></div>
+        <div class="dg-item"><span class="dg-label">Due Date</span>
+          <span class="dg-value">${fmtDate(due)}</span></div>
+      </div>
+      ${blocked ? `<div class="hint" style="border-color:#fecaca;background:#fef2f2;color:#b91c1c">
+          This member cannot be issued another book (inactive account or borrowing limit reached).</div>` : ''}
+      <div style="margin-top:16px;display:flex;gap:9px;justify-content:flex-end">
+        <button class="btn" data-act="iss-reset">Clear</button>
+        <button class="btn btn-primary" data-act="iss-confirm" ${blocked ? 'disabled' : ''}>
+          ↗ Confirm Issue
+        </button>
+      </div>
+    </div>`;
+}
+
+/* ------------------------------------------------------------- Return Book */
+function pageReturn() {
+  const q = UI.ret.q || '';
+  let loans = activeLoans();
+  if (q) {
+    loans = loans.filter(l => {
+      const b = bookById(l.bookId);
+      const s = [l.id, b ? b.title : '', memberName(l.memberType, l.memberId),
+                 memberRef(l.memberType, l.memberId), l.copyId].join(' ').toLowerCase();
+      return s.includes(q.toLowerCase());
+    });
+  }
+  loans.sort((a, b) => (a.dueDate < b.dueDate ? -1 : 1));
+
+  const cols = [
+    { label:'Loan', cell:l => `<div class="t-main">${esc(l.id)}</div>
+        <div class="t-sub">${fmtDate(l.issueDate)}</div>` },
+    { label:'Book', cell:l => { const b = bookById(l.bookId);
+        return `<div class="t-main">${esc(b ? b.title : '—')}</div>
+                <div class="t-sub">${esc(copyById(l.copyId)?.accession || l.copyId)}</div>`; } },
+    { label:'Borrower', cell:l => `<div class="t-main">${esc(memberName(l.memberType, l.memberId))}</div>
+        <div class="t-sub">${esc(memberRef(l.memberType, l.memberId))}</div>` },
+    { label:'Due Date', cell:l => fmtDate(l.dueDate) },
+    { label:'Status', cell:l => isOverdue(l)
+        ? `<span class="badge badge-red">${overdueDays(l)} days late</span>`
+        : `<span class="badge badge-green">On time</span>` },
+    { label:'Fine', cls:'right', cell:l => loanFine(l)
+        ? `<strong style="color:#b91c1c">${money(loanFine(l))}</strong>`
+        : `<span class="soft">—</span>` },
+    { label:'', cls:'right', cell:l => `<button class="btn btn-sm btn-primary" data-act="return-loan" data-id="${l.id}">Return</button>` }
+  ];
+
+  return `
+    <div class="page-head">
+      <div><h1>Return Book</h1><p>${activeLoans().length} books are currently issued</p></div>
+      <div class="head-actions"><button class="btn" data-act="export-active-loans">⬇ Export</button></div>
+    </div>
+
+    <div class="card">
+      <div class="toolbar">
+        <div class="search-field">
+          <input class="input" id="ret-q" placeholder="Search loan ID, book title, borrower…"
+                 value="${esc(q)}" autocomplete="off">
+        </div>
+      </div>
+      <div class="card-body tight">
+        ${tbl(cols, loans, 'No issued books to return')}
+      </div>
+    </div>`;
+}
+
+function initReturn() {
+  const el = $('#ret-q');
+  if (!el) return;
+  el.addEventListener('input', () => {
+    const pos = el.selectionStart;
+    UI.ret.q = el.value;
+    render();
+    const again = $('#ret-q');
+    if (again) { again.focus(); try { again.setSelectionRange(pos, pos); } catch (e) {} }
+  });
+}
+
+/* -------------------------------------------------------------- Renew Book */
+function pageRenew() {
+  const q = UI.ren.q || '';
+  let loans = activeLoans().filter(l => !isOverdue(l) && l.renewals < DB.settings.maxRenewals);
+  if (q) {
+    loans = loans.filter(l => {
+      const b = bookById(l.bookId);
+      const s = [l.id, b ? b.title : '', memberName(l.memberType, l.memberId)].join(' ').toLowerCase();
+      return s.includes(q.toLowerCase());
+    });
+  }
+
+  const cols = [
+    { label:'Loan', cell:l => `<div class="t-main">${esc(l.id)}</div>
+        <div class="t-sub">Renewals: ${l.renewals} / ${DB.settings.maxRenewals}</div>` },
+    { label:'Book', cell:l => { const b = bookById(l.bookId);
+        return `<div class="t-main">${esc(b ? b.title : '—')}</div>
+                <div class="t-sub">${esc(copyById(l.copyId)?.accession || l.copyId)}</div>`; } },
+    { label:'Borrower', cell:l => `<div class="t-main">${esc(memberName(l.memberType, l.memberId))}</div>
+        <div class="t-sub">${esc(memberRef(l.memberType, l.memberId))}</div>` },
+    { label:'Due Date', cell:l => fmtDate(l.dueDate) },
+    { label:'', cls:'right', cell:l =>
+        `<button class="btn btn-sm btn-primary" data-act="renew-loan" data-id="${l.id}">Renew</button>` }
+  ];
+
+  return `
+    <div class="page-head">
+      <div><h1>Renew Book</h1>
+        <p>Eligible loans: not overdue and renewals below the maximum of ${DB.settings.maxRenewals}</p></div>
+    </div>
+    <div class="card">
+      <div class="toolbar">
+        <div class="search-field">
+          <input class="input" id="ren-q" placeholder="Search loan ID, book title, borrower…"
+                 value="${esc(q)}" autocomplete="off">
+        </div>
+      </div>
+      <div class="card-body tight">
+        ${tbl(cols, loans, 'No eligible loans available for renewal')}
+      </div>
+    </div>`;
+}
+function initRenew() {
+  const el = $('#ren-q');
+  if (!el) return;
+  el.addEventListener('input', () => {
+    const pos = el.selectionStart;
+    UI.ren.q = el.value;
+    render();
+    const again = $('#ren-q');
+    if (again) { again.focus(); try { again.setSelectionRange(pos, pos); } catch (e) {} }
+  });
+}
+
+/* ------------------------------------------------------------- Reservations */
+function pageReservations() {
+  const q = UI.resv.q || '';
+  let rows = DB.reservations.slice();
+  if (q) {
+    rows = rows.filter(r => {
+      const b = bookById(r.bookId);
+      const s = [r.id, b ? b.title : '', memberName(r.memberType, r.memberId)].join(' ').toLowerCase();
+      return s.includes(q.toLowerCase());
+    });
+  }
+
+  const cols = [
+    { label:'Reservation', cell:r => `<div class="t-main">${esc(r.id)}</div>
+        <div class="t-sub">${fmtDate(r.reservedOn)}</div>` },
+    { label:'Book', cell:r => { const b = bookById(r.bookId);
+        return `<div class="t-main">${esc(b ? b.title : 'Unknown')}</div>
+                <div class="t-sub">${esc(b ? b.authors : '')}</div>`; } },
+    { label:'Member', cell:r => `<div class="t-main">${esc(memberName(r.memberType, r.memberId))}</div>
+        <div class="t-sub">${esc(memberRef(r.memberType, r.memberId))}</div>` },
+    { label:'Status', cell:r => statusBadge(r.status) },
+    { label:'', cls:'right', cell:r => r.status === 'Pending'
+        ? `<button class="btn btn-sm" data-act="fulfil-reservation" data-id="${r.id}">Mark Fulfilled</button>`
+        : `<span class="soft">—</span>` }
+  ];
+
+  return `
+    <div class="page-head">
+      <div><h1>Reservations</h1>
+        <p>${DB.reservations.filter(r => r.status === 'Pending').length} pending · book reserved for ${DB.settings.reservationHoldDays} days once available</p></div>
+      <div class="head-actions">
+        <button class="btn btn-primary" data-act="add-reservation">+ New Reservation</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="toolbar">
+        <div class="search-field">
+          <input class="input" id="resv-q" placeholder="Search book or member…"
+                 value="${esc(q)}" autocomplete="off">
+        </div>
+      </div>
+      <div class="card-body tight">
+        ${tbl(cols, rows, 'No reservations recorded')}
+      </div>
+    </div>`;
+}
+function initReservations() {
+  const el = $('#resv-q');
+  if (!el) return;
+  el.addEventListener('input', () => {
+    const pos = el.selectionStart;
+    UI.resv.q = el.value;
+    render();
+    const again = $('#resv-q');
+    if (again) { again.focus(); try { again.setSelectionRange(pos, pos); } catch (e) {} }
+  });
+}
+
+/* ------------------------------------------------------------ History (all) */
+function pageHistory() {
+  const f = UI.hist;
+  let rows = DB.loans.slice();
+  if (f.q) {
+    rows = rows.filter(l => {
+      const b = bookById(l.bookId);
+      const s = [l.id, b ? b.title : '', memberName(l.memberType, l.memberId),
+                 memberRef(l.memberType, l.memberId), l.copyId].join(' ').toLowerCase();
+      return s.includes(f.q.toLowerCase());
+    });
+  }
+  if (f.status === 'issued') rows = rows.filter(l => !l.returnDate);
+  if (f.status === 'returned') rows = rows.filter(l => l.returnDate);
+  if (f.status === 'overdue') rows = rows.filter(isOverdue);
+
+  rows.sort((a, b) => (a.issueDate < b.issueDate ? 1 : -1));
+
+  const per = 12;
+  const pages = Math.max(1, Math.ceil(rows.length / per));
+  const page = clamp(getPage('history'), 1, pages);
+  const slice = rows.slice((page - 1) * per, page * per);
+
+  const cols = [
+    { label:'Loan ID', cell:l => `<span class="mono">${esc(l.id)}</span>` },
+    { label:'Book', cell:l => { const b = bookById(l.bookId);
+        return `<div class="t-main">${esc(b ? b.title : 'Unknown')}</div>
+                <div class="t-sub">${esc(copyById(l.copyId)?.accession || l.copyId)}</div>`; } },
+    { label:'Member', cell:l => `<div class="t-main">${esc(memberName(l.memberType, l.memberId))}</div>
+        <div class="t-sub">${esc(memberRef(l.memberType, l.memberId))}</div>` },
+    { label:'Issued', cell:l => fmtDate(l.issueDate) },
+    { label:'Due', cell:l => fmtDate(l.dueDate) },
+    { label:'Returned', cell:l => l.returnDate ? fmtDate(l.returnDate) : '<span class="soft">Not returned</span>' },
+    { label:'Status', cell:l => statusBadge(isOverdue(l) ? 'overdue' : l.status) },
+    { label:'Fine', cls:'right', cell:l => loanFine(l)
+        ? `<strong style="color:#b91c1c">${money(loanFine(l))}</strong>` : '<span class="soft">—</span>' }
+  ];
+
+  return `
+    <div class="page-head">
+      <div><h1>Transaction History</h1><p>${DB.loans.length} total issue records — completed transactions are never deleted</p></div>
+      <div class="head-actions">
+        <button class="btn" data-act="export-history">⬇ Export CSV</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="toolbar">
+        <div class="search-field">
+          <input class="input" id="hist-q" placeholder="Search loan ID, book, member…"
+                 value="${esc(f.q)}" autocomplete="off">
+        </div>
+        <select class="select" id="hist-status">
+          <option value="">All Statuses</option>
+          <option value="issued"   ${f.status === 'issued' ? 'selected' : ''}>Currently Issued</option>
+          <option value="returned" ${f.status === 'returned' ? 'selected' : ''}>Returned</option>
+          <option value="overdue"  ${f.status === 'overdue' ? 'selected' : ''}>Overdue</option>
+        </select>
+      </div>
+      <div class="card-body tight">
+        ${tbl(cols, slice, 'No transactions match your filters')}
+      </div>
+      ${pager('history', rows.length, page, per, 'transactions')}
+    </div>`;
+}
+function initHistory() {
+  const f = UI.hist;
+  const bind = (id, key, ev = 'input') => {
+    const el = $('#' + id);
+    if (!el) return;
+    el.addEventListener(ev, () => {
+      const pos = el.selectionStart;
+      f[key] = el.value;
+      UI.page.history = 1;
+      render();
+      const again = $('#' + id);
+      if (again) { again.focus(); try { again.setSelectionRange(pos, pos); } catch (e) {} }
+    });
+  };
+  bind('hist-q', 'q');
+  bind('hist-status', 'status', 'change');
+}
+
+/* ------------------------------------------------------------ Search Centre */
+function pageSearch() {
+  const s = UI.search;
+  const q = (s.q || '').trim().toLowerCase();
+  const tabs = [
+    ['books', 'Books'],
+    ['copies', 'Copies'],
+    ['members', 'Members'],
+    ['transactions', 'Transactions']
+  ];
+
+  let resultsHTML = '';
+
+  if (!q) {
+    resultsHTML = `
+      <div class="card-body">
+        <div class="empty" style="padding:44px 18px">
+          <div style="font-size:34px;margin-bottom:10px">🔍</div>
+          <div style="font-weight:700;color:#334155;font-size:14px">Search the entire library</div>
+          <div style="margin-top:6px;color:#94a3b8;font-size:12.8px">
+            Try a book title, ISBN, author, register number, accession number or loan ID.
+          </div>
+        </div>
+      </div>`;
+  } else if (s.tab === 'books') {
+    const rows = DB.books.filter(b => {
+      const str = [b.title, b.subtitle, b.isbn, b.authors, b.publisher, b.category, b.subject]
+        .join(' ').toLowerCase();
+      return str.includes(q);
+    });
+    resultsHTML = `
+      <div class="card-body tight">
+        ${tbl([
+          { label:'Book', cell:b => `<div class="t-main">${esc(b.title)}</div>
+              <div class="t-sub">${esc(b.authors)} · ${esc(b.publisher)}</div>` },
+          { label:'ISBN', cell:b => `<span class="mono">${esc(b.isbn)}</span>` },
+          { label:'Category', cell:b => `<span class="badge badge-gray">${esc(b.category)}</span>` },
+          { label:'Copies', cell:b => {
+              const a = availableCopies(b.id), t = totalCopies(b.id);
+              return `<span class="badge ${a ? 'badge-green' : 'badge-red'}">${a} / ${t} available</span>`;
+            }},
+          { label:'', cls:'right', cell:b =>
+              `<button class="btn btn-sm" data-act="view-book" data-id="${b.id}">Details</button>` }
+        ], rows, 'No books match "' + esc(q) + '"')}
+      </div>`;
+  } else if (s.tab === 'copies') {
+    const rows = DB.copies.filter(c => {
+      const b = bookById(c.bookId);
+      return [c.accession, c.id, b ? b.title : ''].join(' ').toLowerCase().includes(q);
+    });
+    resultsHTML = `
+      <div class="card-body tight">
+        ${tbl([
+          { label:'Accession', cell:c => `<span class="mono">${esc(c.accession)}</span>` },
+          { label:'Book', cell:c => { const b = bookById(c.bookId);
+              return `<div class="t-main">${esc(b ? b.title : '—')}</div>
+                      <div class="t-sub">${esc(b ? b.authors : '')}</div>`; } },
+          { label:'Status', cell:c => statusBadge(c.status) },
+          { label:'', cls:'right', cell:c => {
+              const l = DB.loans.find(x => x.copyId === c.id && !x.returnDate);
+              return l
+                ? `<button class="btn btn-sm" data-act="view-loan" data-id="${l.id}">Borrower</button>`
+                : `<button class="btn btn-sm" data-act="view-book" data-id="${c.bookId}">Book</button>`;
+            }}
+        ], rows, 'No copies match "' + esc(q) + '"')}
+      </div>`;
+  } else if (s.tab === 'members') {
+    const st = DB.students.filter(x =>
+      [x.name, x.regNo, x.dept, x.course].join(' ').toLowerCase().includes(q));
+    const fa = DB.faculty.filter(x =>
+      [x.name, x.facultyId, x.dept, x.designation].join(' ').toLowerCase().includes(q));
+    resultsHTML = `
+      <div class="card-body tight">
+        ${st.length ? `<div class="section-title" style="padding:12px 17px 0;margin:0">Students</div>` +
+          tbl([
+            { label:'Student', cell:x => `<div class="t-main">${esc(x.name)}</div>
+                <div class="t-sub">${esc(x.regNo)}</div>` },
+            { label:'Department', cell:x => esc(x.dept) },
+            { label:'Borrowed', cell:x => `<span class="badge badge-gray">${activeLoansOf('student', x.id).length}</span>` },
+            { label:'', cls:'right', cell:x =>
+                `<button class="btn btn-sm" data-act="view-student" data-id="${x.id}">History</button>` }
+          ], st, '') : ''}
+        ${fa.length ? `<div class="section-title" style="padding:12px 17px 0;margin:0">Faculty</div>` +
+          tbl([
+            { label:'Faculty', cell:x => `<div class="t-main">${esc(x.name)}</div>
+                <div class="t-sub">${esc(x.facultyId)}</div>` },
+            { label:'Department', cell:x => esc(x.dept) },
+            { label:'Borrowed', cell:x => `<span class="badge badge-gray">${activeLoansOf('faculty', x.id).length}</span>` },
+            { label:'', cls:'right', cell:x =>
+                `<button class="btn btn-sm" data-act="view-faculty" data-id="${x.id}">History</button>` }
+          ], fa, '') : ''}
+        ${(!st.length && !fa.length) ? `<div class="empty">No members match "${esc(q)}"</div>` : ''}
+      </div>`;
+  } else {
+    const rows = DB.loans.filter(l => {
+      const b = bookById(l.bookId);
+      const str = [l.id, b ? b.title : '', memberName(l.memberType, l.memberId),
+                   memberRef(l.memberType, l.memberId), l.copyId].join(' ').toLowerCase();
+      return str.includes(q);
+    });
+    resultsHTML = `
+      <div class="card-body tight">
+        ${tbl([
+          { label:'Loan', cell:l => `<span class="mono">${esc(l.id)}</span>` },
+          { label:'Book', cell:l => { const b = bookById(l.bookId);
+              return esc(b ? b.title : '—'); } },
+          { label:'Member', cell:l => esc(memberName(l.memberType, l.memberId)) },
+          { label:'Issued', cell:l => fmtDate(l.issueDate) },
+          { label:'Status', cell:l => statusBadge(isOverdue(l) ? 'overdue' : l.status) }
+        ], rows.slice(0, 40), 'No transactions match "' + esc(q) + '"')}
+      </div>`;
+  }
+
+  return `
+    <div class="page-head">
+      <div><h1>Search Centre</h1>
+        <p>One central search across books, physical copies, members and transactions</p></div>
+    </div>
+
+    <div class="card">
+      <div class="card-body">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <div class="search-field" style="flex:1;min-width:260px;position:relative">
+            <input class="input" id="srch-q" style="padding-left:34px"
+                   placeholder="Search title, ISBN, author, accession no., register no., loan ID…"
+                   value="${esc(s.q)}" autocomplete="off">
+            <span style="position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:13px;opacity:.6">🔍</span>
+          </div>
+          <div class="seg" style="margin:0">
+            ${tabs.map(([id, label]) =>
+              `<button class="seg-btn ${s.tab === id ? 'active' : ''}" data-srch-tab="${id}">${label}</button>`
+            ).join('')}
+          </div>
+        </div>
+        ${q ? `<div class="card-sub" style="margin-top:10px">
+            Showing results for <strong>“${esc(s.q)}”</strong> in ${esc(tabs.find(t => t[0] === s.tab)[1])}
+          </div>` : ''}
+      </div>
+    </div>
+
+    <div class="card">${resultsHTML}</div>`;
+}
+
+function initSearch() {
+  const el = $('#srch-q');
+  if (!el) return;
+  el.addEventListener('input', () => {
+    const pos = el.selectionStart;
+    UI.search.q = el.value;
+    render();
+    const again = $('#srch-q');
+    if (again) { again.focus(); try { again.setSelectionRange(pos, pos); } catch (e) {} }
+  });
+}
+
+/* ------------------------------------------------------------------ Reports */
+const REPORTS = {
+  inventory: {
+    name: 'Complete Book Inventory',
+    desc: 'Every title with total and available copies',
+    cols: ['Book ID', 'Title', 'Authors', 'Publisher', 'Category', 'ISBN', 'Total Copies', 'Available', 'Issued', 'Shelf'],
+    rows: () => DB.books.map(b => [
+      b.id, b.title, b.authors, b.publisher, b.category, b.isbn,
+      totalCopies(b.id), availableCopies(b.id), issuedCopies(b.id), b.shelf
+    ])
+  },
+  available: {
+    name: 'Available Books',
+    desc: 'Titles with at least one available copy',
+    cols: ['Book ID', 'Title', 'Authors', 'Category', 'Available Copies', 'Total Copies'],
+    rows: () => DB.books.filter(b => availableCopies(b.id) > 0).map(b => [
+      b.id, b.title, b.authors, b.category, availableCopies(b.id), totalCopies(b.id)
+    ])
+  },
+  issued: {
+    name: 'Currently Issued Books',
+    desc: 'All active loans with borrower and due date',
+    cols: ['Loan ID', 'Accession', 'Book Title', 'Borrower', 'Member ID', 'Issue Date', 'Due Date', 'Status'],
+    rows: () => activeLoans().map(l => {
+      const b = bookById(l.bookId);
+      return [l.id, copyById(l.copyId)?.accession || l.copyId, b ? b.title : '',
+              memberName(l.memberType, l.memberId), memberRef(l.memberType, l.memberId),
+              l.issueDate, l.dueDate, isOverdue(l) ? 'Overdue' : 'Issued'];
+    })
+  },
+  overdue: {
+    name: 'Overdue Report',
+    desc: 'Books past their due date with fine calculation',
+    cols: ['Loan ID', 'Book Title', 'Borrower', 'Member ID', 'Due Date', 'Days Late', 'Fine (₹)'],
+    rows: () => DB.loans.filter(isOverdue).map(l => {
+      const b = bookById(l.bookId);
+      return [l.id, b ? b.title : '', memberName(l.memberType, l.memberId),
+              memberRef(l.memberType, l.memberId), l.dueDate, overdueDays(l), loanFine(l)];
+    })
+  },
+  student: {
+    name: 'Student Borrowing Report',
+    desc: 'Borrowing activity for every student',
+    cols: ['Register No.', 'Name', 'Department', 'Course', 'Total Loans', 'Active Loans', 'Overdue', 'Fines'],
+    rows: () => DB.students.map(s => {
+      const all = DB.loans.filter(l => l.memberType === 'student' && l.memberId === s.id);
+      return [s.regNo, s.name, s.dept, s.course, all.length,
+              activeLoansOf('student', s.id).length,
+              activeLoansOf('student', s.id).filter(isOverdue).length,
+              all.reduce((a, l) => a + loanFine(l), 0)];
+    })
+  },
+  faculty: {
+    name: 'Faculty Borrowing Report',
+    desc: 'Borrowing activity for every faculty member',
+    cols: ['Faculty ID', 'Name', 'Designation', 'Department', 'Total Loans', 'Active Loans', 'Overdue'],
+    rows: () => DB.faculty.map(f => {
+      const all = DB.loans.filter(l => l.memberType === 'faculty' && l.memberId === f.id);
+      return [f.facultyId, f.name, f.designation, f.dept, all.length,
+              activeLoansOf('faculty', f.id).length,
+              activeLoansOf('faculty', f.id).filter(isOverdue).length];
+    })
+  },
+  publisher: {
+    name: 'Publisher-wise Report',
+    desc: 'Titles and copies grouped by publisher',
+    cols: ['Publisher', 'Titles', 'Total Copies', 'Available', 'Issued'],
+    rows: () => {
+      const m = {};
+      DB.books.forEach(b => {
+        if (!m[b.publisher]) m[b.publisher] = { t: 0, c: 0, a: 0, i: 0 };
+        m[b.publisher].t++;
+        m[b.publisher].c += totalCopies(b.id);
+        m[b.publisher].a += availableCopies(b.id);
+        m[b.publisher].i += issuedCopies(b.id);
+      });
+      return Object.entries(m).map(([p, v]) => [p, v.t, v.c, v.a, v.i]);
+    }
+  },
+  department: {
+    name: 'Department-wise Report',
+    desc: 'Member count and borrowing activity per department',
+    cols: ['Department', 'Students', 'Faculty', 'Total Loans', 'Active Loans'],
+    rows: () => {
+      const m = {};
+      const ensure = d => (m[d] = m[d] || { s: 0, f: 0, t: 0, a: 0 });
+      DB.students.forEach(s => { ensure(s.dept).s++; });
+      DB.faculty.forEach(f => { ensure(f.dept).f++; });
+      DB.loans.forEach(l => {
+        const mem = memberById(l.memberType, l.memberId);
+        if (!mem) return;
+        const d = ensure(mem.dept);
+        d.t++;
+        if (!l.returnDate) d.a++;
+      });
+      return Object.entries(m).map(([d, v]) => [d, v.s, v.f, v.t, v.a]);
+    }
+  },
+  popular: {
+    name: 'Most Borrowed Books',
+    desc: 'Ranked by total number of issues',
+    cols: ['Rank', 'Title', 'Authors', 'Category', 'Total Issues', 'Available Copies'],
+    rows: () => {
+      const c = {};
+      DB.loans.forEach(l => c[l.bookId] = (c[l.bookId] || 0) + 1);
+      return Object.entries(c).sort((a, b) => b[1] - a[1]).map(([id, n], i) => {
+        const b = bookById(id);
+        return [i + 1, b ? b.title : '', b ? b.authors : '', b ? b.category : '', n, availableCopies(id)];
+      });
+    }
+  },
+  transactions: {
+    name: 'Date-wise Transaction Report',
+    desc: 'Issue and return records within a date range',
+    cols: ['Loan ID', 'Issue Date', 'Due Date', 'Return Date', 'Book', 'Member', 'Status', 'Fine'],
+    rows: (from, to) => DB.loans
+      .filter(l => {
+        if (from && l.issueDate < from) return false;
+        if (to && l.issueDate > to) return false;
+        return true;
+      })
+      .sort((a, b) => (a.issueDate < b.issueDate ? 1 : -1))
+      .map(l => {
+        const b = bookById(l.bookId);
+        return [l.id, l.issueDate, l.dueDate, l.returnDate || '—',
+                b ? b.title : '', memberName(l.memberType, l.memberId),
+                isOverdue(l) ? 'Overdue' : l.status, loanFine(l)];
+      })
+  }
+};
+
+let currentReport = null;
+
+function pageReports() {
+  const sel = UI.report.type;
+  const rep = REPORTS[sel];
+  const from = UI.report.from || '';
+  const to = UI.report.to || '';
+
+  let data = [];
+  if (rep) {
+    try { data = rep.rows(from, to) || []; } catch (e) { data = []; }
+  }
+
+  const preview = data.slice(0, 40);
+
+  return `
+    <div class="page-head">
+      <div><h1>Reports & Analytics</h1><p>Generate, preview and export library reports</p></div>
+    </div>
+
+    <div class="card">
+      <div class="card-body">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+          <label class="field" style="flex:1;min-width:260px">
+            <span>Report Type</span>
+            <select class="select" id="rep-type">
+              ${Object.entries(REPORTS).map(([k, r]) =>
+                `<option value="${k}" ${sel === k ? 'selected' : ''}>${esc(r.name)}</option>`
+              ).join('')}
+            </select>
+          </label>
+          <label class="field" style="min-width:150px">
+            <span>From Date</span>
+            <input class="input" type="date" id="rep-from" value="${esc(from)}">
+          </label>
+          <label class="field" style="min-width:150px">
+            <span>To Date</span>
+            <input class="input" type="date" id="rep-to" value="${esc(to)}">
+          </label>
+          <div style="display:flex;gap:8px">
+            <button class="btn" data-act="report-print">🖨 Print</button>
+            <button class="btn btn-primary" data-act="report-export">⬇ Export CSV</button>
+          </div>
+        </div>
+        <div class="hint" style="margin-top:14px">
+          <strong>${esc(rep ? rep.name : '')}</strong> — ${esc(rep ? rep.desc : '')}<br>
+          ${data.length} row(s) generated. Date filters apply to the transaction report.
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Preview · ${esc(rep ? rep.name : '')}</div>
+        <span class="badge badge-blue">${data.length} rows</span>
+      </div>
+      <div class="card-body tight">
+        ${preview.length ? `
+          <div class="table-wrap"><table>
+            <thead><tr>${rep.cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead>
+            <tbody>${preview.map(r => `<tr>${r.map(v => `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody>
+          </table></div>
+          ${data.length > preview.length
+            ? `<div class="pager"><div>Showing first ${preview.length} of ${data.length} rows — export the CSV for the full dataset</div></div>`
+            : ''}`
+        : `<div class="empty">No data available for this report</div>`}
+      </div>
+    </div>`;
+}
+
+function initReports() {
+  const typeSel = $('#rep-type');
+  if (typeSel) typeSel.addEventListener('change', () => {
+    UI.report.type = typeSel.value;
+    render();
+  });
+  const fromEl = $('#rep-from');
+  if (fromEl) fromEl.addEventListener('change', () => { UI.report.from = fromEl.value; render(); });
+  const toEl = $('#rep-to');
+  if (toEl) toEl.addEventListener('change', () => { UI.report.to = toEl.value; render(); });
+}
+
+/* -------------------------------------------------------------------- Users */
+function pageUsers() {
+  const q = (UI.users.q || '').toLowerCase();
+  const rows = DB.users.filter(u => {
+    if (!q) return true;
+    return [u.name, u.username, u.role, u.email].join(' ').toLowerCase().includes(q);
+  });
+
+  const roleBadge = role => {
+    const map = { Administrator:'badge-red', Librarian:'badge-blue', Faculty:'badge-amber', Student:'badge-green' };
+    return `<span class="badge ${map[role] || 'badge-gray'}">${esc(role)}</span>`;
+  };
+
+  return `
+    <div class="page-head">
+      <div><h1>User Management</h1><p>Login accounts and role-based access control</p></div>
+      <div class="head-actions">
+        <button class="btn btn-primary" data-act="add-user">+ Add User</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-body">
+        <div class="section-title">Permission Matrix</div>
+        <div class="table-wrap"><table>
+          <thead><tr>
+            <th>Feature</th><th>Admin</th><th>Librarian</th><th>Faculty</th><th>Student</th>
+          </tr></thead>
+          <tbody>
+            ${[
+              ['Manage books', 1,1,0,0],
+              ['Manage students', 1,1,0,0],
+              ['Issue / return books', 1,1,0,0],
+              ['View catalogue', 1,1,1,1],
+              ['View own borrowing', 1,1,1,1],
+              ['View all transactions', 1,1,0,0],
+              ['Generate reports', 1,1,0,0],
+              ['Manage accounts', 1,0,0,0]
+            ].map(([label, ...v]) => `<tr>
+              <td>${esc(label)}</td>
+              ${v.map(x => `<td>${x ? '<span class="badge badge-green">Yes</span>' : '<span class="badge badge-gray">No</span>'}</td>`).join('')}
+            </tr>`).join('')}
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="toolbar">
+        <div class="search-field">
+          <input class="input" id="usr-q" placeholder="Search user name, username, role…"
+                 value="${esc(UI.users.q)}" autocomplete="off">
+        </div>
+      </div>
+      <div class="card-body tight">
+        ${tbl([
+          { label:'User', cell:u => `<div class="t-main">${esc(u.name)}</div>
+              <div class="t-sub mono">${esc(u.username)}</div>` },
+          { label:'Role', cell:u => roleBadge(u.role) },
+          { label:'Email', cell:u => `<span style="font-size:12.5px">${esc(u.email)}</span>` },
+          { label:'Last Login', cell:u => fmtDate(u.lastLogin) },
+          { label:'Status', cell:u => statusBadge(u.status) },
+          { label:'', cls:'right', cell:u => `<button class="btn btn-sm" data-act="toggle-user" data-id="${u.id}">
+              ${u.status === 'Active' ? 'Disable' : 'Enable'}</button>` }
+        ], rows, 'No users match your search')}
+      </div>
+    </div>`;
+}
+
+function initUsers() {
+  const el = $('#usr-q');
+  if (!el) return;
+  el.addEventListener('input', () => {
+    const pos = el.selectionStart;
+    UI.users.q = el.value;
+    render();
+    const again = $('#usr-q');
+    if (again) { again.focus(); try { again.setSelectionRange(pos, pos); } catch (e) {} }
+  });
+}
+
+/* ----------------------------------------------------------------- Settings */
+function pageSettings() {
+  const s = DB.settings;
+  const field = (id, label, value, hint, type = 'number', extra = '') => `
+    <label class="field">
+      <span>${label}</span>
+      <input class="input" id="${id}" type="${type}" value="${esc(value)}" ${extra}>
+      ${hint ? `<small>${esc(hint)}</small>` : ''}
+    </label>`;
+
+  return `
+    <div class="page-head">
+      <div><h1>Library Settings</h1><p>Configure borrowing rules, fines and institutional details</p></div>
+      <div class="head-actions">
+        <button class="btn btn-danger" data-act="reset-demo">⟲ Reset Demo Data</button>
+        <button class="btn btn-primary" data-act="save-settings">💾 Save Settings</button>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head"><div class="card-title">Institution</div></div>
+        <div class="card-body">
+          <div class="form-grid">
+            <label class="field full"><span>College Name</span>
+              <input class="input" id="set-college" value="${esc(s.collegeName)}"></label>
+            <label class="field full"><span>Library Name</span>
+              <input class="input" id="set-library" value="${esc(s.libraryName)}"></label>
+            <label class="field"><span>Academic Year</span>
+              <input class="input" id="set-year" value="${esc(s.academicYear)}"></label>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div class="card-title">Borrowing Rules</div></div>
+        <div class="card-body">
+          <div class="form-grid">
+            ${field('set-sloan', 'Student Loan Period (days)', s.studentLoanDays, 'Default duration for student issues')}
+            ${field('set-floan', 'Faculty Loan Period (days)', s.facultyLoanDays, 'Default duration for faculty issues')}
+            ${field('set-smax', 'Max Books per Student', s.maxBooksStudent, 'Simultaneous active loans')}
+            ${field('set-fmax', 'Max Books per Faculty', s.maxBooksFaculty, 'Simultaneous active loans')}
+            ${field('set-renew', 'Max Renewals', s.maxRenewals, 'Renewals allowed per loan')}
+            ${field('set-hold', 'Reservation Hold (days)', s.reservationHoldDays, 'Days a reserved copy is held')}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><div class="card-title">Fine Configuration</div></div>
+      <div class="card-body">
+        <div class="form-grid">
+          ${field('set-fine', 'Fine per Day (₹)', s.finePerDay, 'Applied for every day past the due date')}
+          <label class="field">
+            <span>Current Outstanding Fines</span>
+            <input class="input" value="${money(DB.loans.filter(isOverdue).reduce((a, l) => a + loanFine(l), 0))}" readonly>
+            <small>Live calculation across all overdue loans</small>
+          </label>
+        </div>
+        <div class="hint">
+          Fines are calculated dynamically at return time and stored with the transaction record.
+          Changing the rate affects future overdue calculations only.
+        </div>
+      </div>
+    </div>`;
+}
+
+/* --------------------------------------------------------------------- Logs */
+function pageLogs() {
+  const q = (UI.logs.q || '').toLowerCase();
+  const rows = DB.logs.filter(l => {
+    if (!q) return true;
+    return [l.user, l.action, l.details].join(' ').toLowerCase().includes(q);
+  });
+
+  return `
+    <div class="page-head">
+      <div><h1>Activity Logs</h1><p>Every administrative action is recorded for audit purposes</p></div>
+      <div class="head-actions"><button class="btn" data-act="export-logs">⬇ Export CSV</button></div>
+    </div>
+    <div class="card">
+      <div class="toolbar">
+        <div class="search-field">
+          <input class="input" id="log-q" placeholder="Search user, action or details…"
+                 value="${esc(UI.logs.q)}" autocomplete="off">
+        </div>
+      </div>
+      <div class="card-body tight">
+        ${tbl([
+          { label:'Timestamp', cell:l => `<span class="mono">${esc(l.ts)}</span>` },
+          { label:'User', cell:l => `<div class="t-main">${esc(l.user)}</div>
+              <div class="t-sub">${esc(l.role)}</div>` },
+          { label:'Action', cell:l => `<span class="badge badge-blue">${esc(l.action)}</span>` },
+          { label:'Details', cell:l => `<span style="font-size:12.8px">${esc(l.details)}</span>` }
+        ], rows, 'No log entries match your search')}
+      </div>
+    </div>`;
+}
+function initLogs() {
+  const el = $('#log-q');
+  if (!el) return;
+  el.addEventListener('input', () => {
+    const pos = el.selectionStart;
+    UI.logs.q = el.value;
+    render();
+    const again = $('#log-q');
+    if (again) { again.focus(); try { again.setSelectionRange(pos, pos); } catch (e) {} }
+  });
+}
+
+/* ==========================================================================
+   9. PAGES REGISTRY
+   ========================================================================== */
+const PAGES = {
+  dashboard:    { render: pageDashboard,    init: initDashboard },
+  catalogue:    { render: pageCatalogue,    init: initCatalogue },
+  copies:       { render: pageCopies,       init: initCopies },
+  authors:      { render: pageAuthors,      init: null },
+  publishers:   { render: pagePublishers,   init: null },
+  categories:   { render: pageCategories,   init: null },
+  students:     { render: pageStudents,     init: initStudents },
+  faculty:      { render: pageFaculty,      init: initFaculty },
+  staff:        { render: pageStaff,        init: initStaff },
+  issue:        { render: pageIssue,        init: initIssue },
+  return:       { render: pageReturn,       init: initReturn },
+  renew:        { render: pageRenew,        init: initRenew },
+  reservations: { render: pageReservations, init: initReservations },
+  history:      { render: pageHistory,      init: initHistory },
+  search:       { render: pageSearch,       init: initSearch },
+  reports:      { render: pageReports,      init: initReports },
+  users:        { render: pageUsers,        init: initUsers },
+  settings:     { render: pageSettings,     init: null },
+  logs:         { render: pageLogs,         init: initLogs }
+};
+
+/* ==========================================================================
+   10. RENDER PIPELINE
+   ========================================================================== */
+function render() {
+  const { route } = parseHash();
+  const key = PAGES[route] ? route : 'dashboard';
+  const page = PAGES[key];
+
+  document.title = (ROUTE_TITLES[key] || 'Dashboard') + ' · College Library Management System';
+  $('#pageTitle').textContent = ROUTE_TITLES[key] || 'Dashboard';
+
+  $('#content').innerHTML = page.render();
+  $$('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.go === key));
+
+  if (page.init) {
+    try { page.init(); } catch (e) { console.error('init error', key, e); }
+  }
+}
+
+/* ==========================================================================
+   11. ACTIONS
+   ========================================================================== */
+const ACTIONS = {
+
+  /* -------- navigation shortcuts -------- */
+  'quick-export': () => {
+    const rows = [['Metric', 'Value']];
+    rows.push(['Total Titles', DB.books.length]);
+    rows.push(['Total Copies', DB.copies.length]);
+    rows.push(['Available Copies', DB.copies.filter(c => c.status === 'available').length]);
+    rows.push(['Active Loans', activeLoans().length]);
+    rows.push(['Overdue Loans', DB.loans.filter(isOverdue).length]);
+    rows.push(['Active Members', DB.students.filter(s => s.status === 'Active').length + DB.faculty.filter(f => f.status === 'Active').length]);
+    downloadCSV('library-summary-' + iso(today()) + '.csv', rows);
+  },
+
+  'export-overdue': () => {
+    const rows = [['Loan ID', 'Book', 'Borrower', 'Member ID', 'Due Date', 'Days Late', 'Fine']];
+    DB.loans.filter(isOverdue).forEach(l => {
+      const b = bookById(l.bookId);
+      rows.push([l.id, b ? b.title : '', memberName(l.memberType, l.memberId),
+        memberRef(l.memberType, l.memberId), l.dueDate, overdueDays(l), loanFine(l)]);
+    });
+    downloadCSV('overdue-report-' + iso(today()) + '.csv', rows);
+  },
+
+  'export-catalogue': () => {
+    const rows = [['ID', 'ISBN', 'Title', 'Subtitle', 'Authors', 'Publisher', 'Edition',
+      'Volume', 'Issue', 'Year', 'Category', 'Subject', 'Language', 'Shelf', 'Type',
+      'Total Copies', 'Available', 'Issued']];
+    DB.books.forEach(b => rows.push([
+      b.id, b.isbn, b.title, b.subtitle, b.authors, b.publisher, b.edition,
+      b.volume, b.issueNo, b.year, b.category, b.subject, b.language, b.shelf, b.type,
+      totalCopies(b.id), availableCopies(b.id), issuedCopies(b.id)
+    ]));
+    downloadCSV('book-catalogue-' + iso(today()) + '.csv', rows);
+  },
+
+  'export-copies': () => {
+    const rows = [['Copy ID', 'Accession No.', 'Book ID', 'Book Title', 'Condition', 'Status', 'Shelf']];
+    DB.copies.forEach(c => {
+      const b = bookById(c.bookId);
+      rows.push([c.id, c.accession, c.bookId, b ? b.title : '', c.condition, c.status, b ? b.shelf : '']);
+    });
+    downloadCSV('book-copies-' + iso(today()) + '.csv', rows);
+  },
+
+  'export-authors': () => {
+    const map = {};
+    DB.books.forEach(b => String(b.authors).split(';').map(s => s.trim()).filter(Boolean).forEach(a => {
+      if (!map[a]) map[a] = { t: 0, c: 0 };
+      map[a].t++; map[a].c += totalCopies(b.id);
+    }));
+    const rows = [['Author', 'Titles', 'Copies']];
+    Object.entries(map).sort((a, b) => b[1].t - a[1].t)
+      .forEach(([a, v]) => rows.push([a, v.t, v.c]));
+    downloadCSV('authors-' + iso(today()) + '.csv', rows);
+  },
+
+  'export-publishers': () => {
+    const map = {};
+    DB.books.forEach(b => {
+      if (!map[b.publisher]) map[b.publisher] = { t: 0, c: 0, a: 0 };
+      map[b.publisher].t++; map[b.publisher].c += totalCopies(b.id);
+      map[b.publisher].a += availableCopies(b.id);
+    });
+    const rows = [['Publisher', 'Titles', 'Copies', 'Available']];
+    Object.entries(map).sort((a, b) => b[1].t - a[1].t)
+      .forEach(([p, v]) => rows.push([p, v.t, v.c, v.a]));
+    downloadCSV('publishers-' + iso(today()) + '.csv', rows);
+  },
+
+  'export-students': () => {
+    const rows = [['ID', 'Register No.', 'Name', 'Department', 'Course', 'Year', 'Semester',
+      'Email', 'Phone', 'Status', 'Active Loans', 'Joined On']];
+    DB.students.forEach(s => rows.push([
+      s.id, s.regNo, s.name, s.dept, s.course, s.year, s.semester,
+      s.email, s.phone, s.status, activeLoansOf('student', s.id).length, s.joinedOn
+    ]));
+    downloadCSV('students-' + iso(today()) + '.csv', rows);
+  },
+
+  'export-faculty': () => {
+    const rows = [['ID', 'Faculty ID', 'Name', 'Designation', 'Department',
+      'Email', 'Phone', 'Status', 'Active Loans']];
+    DB.faculty.forEach(f => rows.push([
+      f.id, f.facultyId, f.name, f.designation, f.dept,
+      f.email, f.phone, f.status, activeLoansOf('faculty', f.id).length
+    ]));
+    downloadCSV('faculty-' + iso(today()) + '.csv', rows);
+  },
+
+  'export-history': () => {
+    const rows = [['Loan ID', 'Copy ID', 'Accession', 'Book', 'Member Type', 'Member',
+      'Member ID', 'Issue Date', 'Due Date', 'Return Date', 'Status', 'Renewals', 'Fine']];
+    DB.loans.forEach(l => {
+      const b = bookById(l.bookId);
+      rows.push([l.id, l.copyId, copyById(l.copyId)?.accession || '', b ? b.title : '',
+        l.memberType, memberName(l.memberType, l.memberId),
+        memberRef(l.memberType, l.memberId), l.issueDate, l.dueDate,
+        l.returnDate || '', isOverdue(l) ? 'Overdue' : l.status, l.renewals, loanFine(l)]);
+    });
+    downloadCSV('transaction-history-' + iso(today()) + '.csv', rows);
+  },
+
+  'export-active-loans': () => {
+    const rows = [['Loan ID', 'Book', 'Accession', 'Borrower', 'Member ID', 'Due Date', 'Status', 'Fine']];
+    activeLoans().forEach(l => {
+      const b = bookById(l.bookId);
+      rows.push([l.id, b ? b.title : '', copyById(l.copyId)?.accession || '',
+        memberName(l.memberType, l.memberId), memberRef(l.memberType, l.memberId),
+        l.dueDate, isOverdue(l) ? 'Overdue' : 'Issued', loanFine(l)]);
+    });
+    downloadCSV('active-loans-' + iso(today()) + '.csv', rows);
+  },
+
+  'export-logs': () => {
+    const rows = [['ID', 'Timestamp', 'User', 'Role', 'Action', 'Details']];
+    DB.logs.forEach(l => rows.push([l.id, l.ts, l.user, l.role, l.action, l.details]));
+    downloadCSV('activity-logs-' + iso(today()) + '.csv', rows);
+  },
+
+  /* -------- books -------- */
+  'add-book': () => openBookForm(null),
+  'edit-book': id => openBookForm(bookById(id)),
+  'view-book': id => openBookDetail(id),
+  'del-book': id => {
+    const b = bookById(id);
+    if (!b) return;
+    const issued = issuedCopies(id);
+    if (issued > 0) {
+      toast('Cannot delete: ' + issued + ' copy(ies) are currently issued', 'err');
+      return;
+    }
+    openModal({
+      title: 'Delete Book',
+      body: `<p style="margin:0 0 10px">Delete <strong>${esc(b.title)}</strong> and all
+        ${totalCopies(id)} physical copy record(s)?</p>
+        <div class="hint" style="border-color:#fecaca;background:#fef2f2;color:#b91c1c">
+          This action cannot be undone. Historical transactions will remain intact.</div>`,
+      footer: `<button class="btn" data-close>Cancel</button>
+               <button class="btn btn-danger" id="confirmDelBook">Delete Book</button>`,
+      onMount: root => {
+        root.querySelector('#confirmDelBook').addEventListener('click', () => {
+          DB.books = DB.books.filter(x => x.id !== id);
+          DB.copies = DB.copies.filter(c => c.bookId !== id);
+          logAction('Delete Book', 'Removed title "' + b.title + '" and ' + totalCopies(id) + ' copies');
+          saveDB();
+          closeModal();
+          toast('Book deleted');
+          render();
+        });
+      }
+    });
+  },
+
+  /* -------- students -------- */
+  'add-student': () => openStudentForm(null),
+  'edit-student': id => openStudentForm(studentById(id)),
+  'view-student': id => openMemberHistory('student', id),
+  'del-student': id => {
+    const s = studentById(id);
+    if (!s) return;
+    if (activeLoansOf('student', id).length) {
+      toast('Cannot delete: student has active loans', 'err');
+      return;
+    }
+    openModal({
+      title: 'Delete Student',
+      body: `<p style="margin:0">Remove <strong>${esc(s.name)}</strong> (${esc(s.regNo)}) from the member register?</p>`,
+      footer: `<button class="btn" data-close>Cancel</button>
+               <button class="btn btn-danger" id="confirmDelStu">Delete</button>`,
+      onMount: root => {
+        root.querySelector('#confirmDelStu').addEventListener('click', () => {
+          DB.students = DB.students.filter(x => x.id !== id);
+          logAction('Delete Student', 'Removed student ' + s.regNo + ' (' + s.name + ')');
+          saveDB();
+          closeModal();
+          toast('Student removed');
+          render();
+        });
+      }
+    });
+  },
+
+  /* -------- faculty -------- */
+  'add-faculty': () => openFacultyForm(null),
+  'edit-faculty': id => openFacultyForm(facultyById(id)),
+  'view-faculty': id => openMemberHistory('faculty', id),
+
+  /* -------- circulation -------- */
+  'iss-reset': () => {
+    ISS.member = null; ISS.book = null; ISS.copy = null;
+    render();
+  },
+  'iss-confirm': () => {
+    const m = memberById(ISS.type, ISS.member);
+    const c = copyById(ISS.copy);
+    if (!m || !c) return;
+
+    const limit = ISS.type === 'faculty' ? DB.settings.maxBooksFaculty : DB.settings.maxBooksStudent;
+    if (activeLoansOf(ISS.type, m.id).length >= limit) { toast('Borrowing limit reached', 'err'); return; }
+    if (m.status !== 'Active') { toast('Member account is inactive', 'err'); return; }
+    if (c.status !== 'available') { toast('Selected copy is no longer available', 'err'); return; }
+
+    const loanDays = ISS.type === 'faculty' ? DB.settings.facultyLoanDays : DB.settings.studentLoanDays;
+    const loan = {
+      id: nextLoanId(),
+      copyId: c.id,
+      bookId: c.bookId,
+      memberType: ISS.type,
+      memberId: m.id,
+      issueDate: iso(today()),
+      dueDate: iso(addDays(today(), loanDays)),
+      returnDate: null,
+      status: 'issued',
+      renewals: 0,
+      fine: 0
+    };
+    DB.loans.unshift(loan);
+    c.status = 'issued';
+    logAction('Issue Book', 'Issued copy ' + c.accession + ' to ' + (m.regNo || m.facultyId) + ' (' + m.name + ')');
+    saveDB();
+
+    ISS.member = null; ISS.book = null; ISS.copy = null;
+    toast('Issued ' + c.accession + ' — due ' + fmtDate(loan.dueDate));
+    render();
+  },
+
+  'return-loan': id => {
+    const l = DB.loans.find(x => x.id === id);
+    if (!l || l.returnDate) return;
+    const fine = loanFine(l);
+    const b = bookById(l.bookId);
+    const c = copyById(l.copyId);
+
+    openModal({
+      title: 'Confirm Return',
+      body: `
+        <div class="detail-grid">
+          <div class="dg-item"><span class="dg-label">Loan ID</span><span class="dg-value mono">${esc(l.id)}</span></div>
+          <div class="dg-item"><span class="dg-label">Book</span><span class="dg-value">${esc(b ? b.title : '—')}</span></div>
+          <div class="dg-item"><span class="dg-label">Accession</span><span class="dg-value mono">${esc(c ? c.accession : '—')}</span></div>
+          <div class="dg-item"><span class="dg-label">Borrower</span><span class="dg-value">${esc(memberName(l.memberType, l.memberId))}</span></div>
+          <div class="dg-item"><span class="dg-label">Due Date</span><span class="dg-value">${fmtDate(l.dueDate)}</span></div>
+          <div class="dg-item"><span class="dg-label">Return Date</span><span class="dg-value">${fmtDate(iso(today()))}</span></div>
+        </div>
+        ${fine > 0
+          ? `<div class="hint" style="border-color:#fecaca;background:#fef2f2;color:#b91c1c;margin-top:14px">
+               <strong>Overdue by ${overdueDays(l)} day(s).</strong><br>
+               Fine to collect: <strong>${money(fine)}</strong> (${money(DB.settings.finePerDay)} per day)
+             </div>`
+          : `<div class="hint" style="border-color:#bbf7d0;background:#f0fdf4;color:#15803d;margin-top:14px">
+               Returned on time. No fine applicable.
+             </div>`}`,
+      footer: `<button class="btn" data-close>Cancel</button>
+               <button class="btn btn-primary" id="confirmReturn">Confirm Return</button>`,
+      onMount: root => {
+        root.querySelector('#confirmReturn').addEventListener('click', () => {
+          l.returnDate = iso(today());
+          l.status = 'returned';
+          l.fine = fine;
+          if (c) c.status = 'available';
+          logAction('Return Book', 'Returned copy ' + (c ? c.accession : '') +
+            (fine > 0 ? ', fine ' + money(fine) + ' collected' : ''));
+          saveDB();
+          closeModal();
+          toast('Book returned' + (fine > 0 ? ' · fine ' + money(fine) : ''));
+          render();
+        });
+      }
+    });
+  },
+
+  'renew-loan': id => {
+    const l = DB.loans.find(x => x.id === id);
+    if (!l || l.returnDate) return;
+    if (l.renewals >= DB.settings.maxRenewals) { toast('Maximum renewals reached', 'err'); return; }
+    const loanDays = l.memberType === 'faculty' ? DB.settings.facultyLoanDays : DB.settings.studentLoanDays;
+    const newDue = iso(addDays(parseDate(l.dueDate), loanDays));
+    l.renewals++;
+    l.dueDate = newDue;
+    logAction('Renew Book', 'Renewed loan ' + l.id + ' — new due date ' + newDue);
+    saveDB();
+    toast('Loan renewed — new due date ' + fmtDate(newDue));
+    render();
+  },
+
+  /* -------- reservations -------- */
+  'add-reservation': () => openReservationForm(),
+  'fulfil-reservation': id => {
+    const r = DB.reservations.find(x => x.id === id);
+    if (!r) return;
+    r.status = 'Fulfilled';
+    logAction('Reservation', 'Marked reservation ' + r.id + ' as fulfilled');
+    saveDB();
+    toast('Reservation marked as fulfilled');
+    render();
+  },
+
+  /* -------- users -------- */
+  'add-user': () => openUserForm(),
+  'toggle-user': id => {
+    const u = DB.users.find(x => x.id === id);
+    if (!u) return;
+    u.status = u.status === 'Active' ? 'Inactive' : 'Active';
+    logAction('User Management', u.status === 'Active' ? 'Enabled account ' + u.username : 'Disabled account ' + u.username);
+    saveDB();
+    toast('User ' + u.status.toLowerCase());
+    render();
+  },
+
+  /* -------- settings -------- */
+  'save-settings': () => {
+    const num = id => { const el = $('#' + id); return el ? Number(el.value) : null; };
+    const str = id => { const el = $('#' + id); return el ? el.value.trim() : ''; };
+
+    DB.settings.collegeName = str('set-college') || DB.settings.collegeName;
+    DB.settings.libraryName = str('set-library') || DB.settings.libraryName;
+    DB.settings.academicYear = str('set-year') || DB.settings.academicYear;
+    DB.settings.studentLoanDays = Math.max(1, num('set-sloan') || 14);
+    DB.settings.facultyLoanDays = Math.max(1, num('set-floan') || 30);
+    DB.settings.maxBooksStudent = Math.max(1, num('set-smax') || 3);
+    DB.settings.maxBooksFaculty = Math.max(1, num('set-fmax') || 5);
+    DB.settings.maxRenewals = Math.max(0, num('set-renew') || 2);
+    DB.settings.reservationHoldDays = Math.max(1, num('set-hold') || 3);
+    DB.settings.finePerDay = Math.max(0, num('set-fine') || 2);
+
+    logAction('Settings', 'Updated library configuration');
+    saveDB();
+    toast('Settings saved successfully');
+    render();
+  },
+
+  'reset-demo': () => {
+    openModal({
+      title: 'Reset Demo Data',
+      body: `<p style="margin:0 0 10px">This will regenerate the entire prototype dataset with fresh
+        sample books, members and transactions.</p>
+        <div class="hint" style="border-color:#fecaca;background:#fef2f2;color:#b91c1c">
+          All changes you made during this session will be lost.</div>`,
+      footer: `<button class="btn" data-close>Cancel</button>
+               <button class="btn btn-danger" id="confirmReset">Reset Everything</button>`,
+      onMount: root => {
+        root.querySelector('#confirmReset').addEventListener('click', () => {
+          DB = buildData();
+          saveDB();
+          closeModal();
+          UI.page = {};
+          toast('Demo data reset');
+          go('dashboard');
+        });
+      }
+    });
+  },
+
+  /* -------- reports -------- */
+  'report-export': () => {
+    const rep = REPORTS[UI.report.type];
+    if (!rep) return;
+    const data = rep.rows(UI.report.from || '', UI.report.to || '');
+    const rows = [rep.cols, ...data];
+    downloadCSV('report-' + UI.report.type + '-' + iso(today()) + '.csv', rows);
+  },
+  'report-print': () => window.print()
+};
+
+/* ==========================================================================
+   12. MODAL FORMS
+   ========================================================================== */
+function openBookForm(book) {
+  const b = book || {};
+  const isEdit = !!book;
+
+  const body = `
+    <div class="form-grid">
+      <label class="field full"><span>Title *</span>
+        <input class="input" id="f-title" value="${esc(b.title || '')}"></label>
+      <label class="field full"><span>Subtitle</span>
+        <input class="input" id="f-subtitle" value="${esc(b.subtitle && b.subtitle !== '—' ? b.subtitle : '')}"></label>
+      <label class="field full"><span>Authors <small>(separate multiple authors with ;)</small></span>
+        <input class="input" id="f-authors" value="${esc(b.authors || '')}"></label>
+      <label class="field"><span>ISBN</span>
+        <input class="input" id="f-isbn" value="${esc(b.isbn && b.isbn !== '—' ? b.isbn : '')}"></label>
+      <label class="field"><span>Publisher</span>
+        <input class="input" id="f-publisher" value="${esc(b.publisher || '')}"></label>
+      <label class="field"><span>Edition</span>
+        <input class="input" id="f-edition" value="${esc(b.edition && b.edition !== '—' ? b.edition : '')}"></label>
+      <label class="field"><span>Publication Year</span>
+        <input class="input" id="f-year" type="number" value="${esc(b.year || new Date().getFullYear())}"></label>
+      <label class="field"><span>Volume</span>
+        <input class="input" id="f-volume" value="${esc(b.volume && b.volume !== '—' ? b.volume : '')}"></label>
+      <label class="field"><span>Issue Number</span>
+        <input class="input" id="f-issue" value="${esc(b.issueNo && b.issueNo !== '—' ? b.issueNo : '')}"></label>
+      <label class="field"><span>Category</span>
+        <input class="input" id="f-category" value="${esc(b.category || '')}" placeholder="e.g. Computer Science"></label>
+      <label class="field"><span>Subject</span>
+        <input class="input" id="f-subject" value="${esc(b.subject || '')}"></label>
+      <label class="field"><span>Language</span>
+        <input class="input" id="f-language" value="${esc(b.language || 'English')}"></label>
+      <label class="field"><span>Shelf Location</span>
+        <input class="input" id="f-shelf" value="${esc(b.shelf || '')}" placeholder="e.g. A-R01"></label>
+      <label class="field"><span>Type</span>
+        <select class="select" id="f-type">
+          <option value="Book" ${b.type === 'Book' ? 'selected' : ''}>Book</option>
+          <option value="Journal" ${b.type === 'Journal' ? 'selected' : ''}>Journal / Periodical</option>
+        </select></label>
+      <label class="field"><span>${isEdit ? 'Additional Copies' : 'Number of Copies'}</span>
+        <input class="input" id="f-copies" type="number" min="0" value="${isEdit ? 0 : (b.copiesCount || 1)}">
+        <small>${isEdit ? 'Adds new copies to the existing stock' : 'Physical copies to register'}</small></label>
+    </div>`;
+
+  openModal({
+    title: isEdit ? 'Edit Book' : 'Add New Book',
+    body,
+    footer: `<button class="btn" data-close>Cancel</button>
+             <button class="btn btn-primary" id="saveBook">${isEdit ? 'Save Changes' : 'Add Book'}</button>`,
+    onMount: root => {
+      root.querySelector('#saveBook').addEventListener('click', () => {
+        const v = id => (root.querySelector('#' + id)?.value || '').trim();
+        const title = v('f-title');
+        if (!title) { toast('Title is required', 'err'); return; }
+
+        const copiesToAdd = Math.max(0, Number(v('f-copies')) || 0);
+        const payload = {
+          isbn: v('f-isbn') || '—',
+          title,
+          subtitle: v('f-subtitle') || '—',
+          authors: v('f-authors') || '—',
+          publisher: v('f-publisher') || '—',
+          edition: v('f-edition') || '—',
+          volume: v('f-volume') || '—',
+          issueNo: v('f-issue') || '—',
+          year: Number(v('f-year')) || new Date().getFullYear(),
+          category: v('f-category') || 'General',
+          subject: v('f-subject') || '—',
+          language: v('f-language') || 'English',
+          shelf: v('f-shelf') || '—',
+          type: v('f-type') || 'Book'
+        };
+
+        if (isEdit) {
+          Object.assign(book, payload);
+          logAction('Edit Book', 'Updated book details for "' + book.title + '"');
+        } else {
+          const ids = DB.books.map(x => parseInt(String(x.id).replace(/\D/g, ''), 10)).filter(n => !isNaN(n));
+          const newId = 'BK' + String((ids.length ? Math.max(...ids) : 0) + 1).padStart(3, '0');
+          const newBook = { id: newId, ...payload, copiesCount: copiesToAdd, addedOn: iso(today()) };
+          DB.books.push(newBook);
+          book = newBook;
+          logAction('Add Book', 'Added new title "' + newBook.title + '"');
+        }
+
+        for (let i = 0; i < copiesToAdd; i++) {
+          DB.copies.push({
+            id: nextCopyId(),
+            accession: nextAccession(),
+            bookId: book.id,
+            condition: 'Good',
+            status: 'available',
+            addedOn: iso(today())
+          });
+        }
+        book.copiesCount = totalCopies(book.id);
+
+        saveDB();
+        closeModal();
+        toast(isEdit ? 'Book updated' : 'Book added with ' + copiesToAdd + ' copies');
+        render();
+      });
+    }
+  });
+}
+
+function openBookDetail(id) {
+  const b = bookById(id);
+  if (!b) return;
+  const copies = DB.copies.filter(c => c.bookId === id);
+  const holders = DB.loans.filter(l => l.bookId === id && !l.returnDate);
+  const history = DB.loans.filter(l => l.bookId === id);
+
+  const body = `
+    <div class="detail-grid">
+      <div class="dg-item"><span class="dg-label">Title</span><span class="dg-value">${esc(b.title)}</span></div>
+      <div class="dg-item"><span class="dg-label">Subtitle</span><span class="dg-value">${esc(b.subtitle)}</span></div>
+      <div class="dg-item"><span class="dg-label">Authors</span><span class="dg-value">${esc(b.authors)}</span></div>
+      <div class="dg-item"><span class="dg-label">Publisher</span><span class="dg-value">${esc(b.publisher)}</span></div>
+      <div class="dg-item"><span class="dg-label">ISBN</span><span class="dg-value mono">${esc(b.isbn)}</span></div>
+      <div class="dg-item"><span class="dg-label">Edition</span><span class="dg-value">${esc(b.edition)}</span></div>
+      <div class="dg-item"><span class="dg-label">Volume / Issue</span><span class="dg-value">${esc(b.volume)} / ${esc(b.issueNo)}</span></div>
+      <div class="dg-item"><span class="dg-label">Publication Year</span><span class="dg-value">${esc(b.year)}</span></div>
+      <div class="dg-item"><span class="dg-label">Category</span><span class="dg-value">${esc(b.category)}</span></div>
+      <div class="dg-item"><span class="dg-label">Subject</span><span class="dg-value">${esc(b.subject)}</span></div>
+      <div class="dg-item"><span class="dg-label">Language</span><span class="dg-value">${esc(b.language)}</span></div>
+      <div class="dg-item"><span class="dg-label">Shelf Location</span><span class="dg-value">${esc(b.shelf)}</span></div>
+      <div class="dg-item"><span class="dg-label">Type</span><span class="dg-value">${esc(b.type)}</span></div>
+      <div class="dg-item"><span class="dg-label">Total Copies</span><span class="dg-value">${copies.length}</span></div>
+      <div class="dg-item"><span class="dg-label">Available</span>
+        <span class="dg-value" style="color:#15803d">${availableCopies(id)}</span></div>
+      <div class="dg-item"><span class="dg-label">Currently Issued</span>
+        <span class="dg-value" style="color:#b45309">${issuedCopies(id)}</span></div>
+    </div>
+
+    <div class="section-title">Currently Held By (${holders.length})</div>
+    ${holders.length ? `
+      <div class="table-wrap"><table>
+        <thead><tr><th>Member</th><th>Member ID</th><th>Accession</th><th>Issued</th><th>Due</th><th>Status</th></tr></thead>
+        <tbody>${holders.map(l => `<tr>
+          <td>${esc(memberName(l.memberType, l.memberId))}</td>
+          <td class="mono">${esc(memberRef(l.memberType, l.memberId))}</td>
+          <td class="mono">${esc(copyById(l.copyId)?.accession || l.copyId)}</td>
+          <td>${fmtDate(l.issueDate)}</td>
+          <td>${fmtDate(l.dueDate)}</td>
+          <td>${isOverdue(l)
+            ? `<span class="badge badge-red">${overdueDays(l)} days late</span>`
+            : '<span class="badge badge-green">On time</span>'}</td>
+        </tr>`).join('')}</tbody>
+      </table></div>` : `<div class="empty sm">All copies are currently available</div>`}
+
+    <div class="section-title">Physical Copies (${copies.length})</div>
+    <div class="table-wrap" style="max-height:230px;overflow-y:auto">
+      <table>
+        <thead><tr><th>Accession No.</th><th>Copy ID</th><th>Condition</th><th>Status</th></tr></thead>
+        <tbody>${copies.map(c => `<tr>
+          <td class="mono">${esc(c.accession)}</td>
+          <td class="mono">${esc(c.id)}</td>
+          <td>${esc(c.condition)}</td>
+          <td>${statusBadge(c.status)}</td>
+        </tr>`).join('')}</tbody>
+      </table>
+    </div>
+
+    <div class="section-title">Transaction Summary</div>
+    <div class="hint">
+      Total issues recorded: <strong>${history.length}</strong> ·
+      Active loans: <strong>${holders.length}</strong> ·
+      Completed returns: <strong>${history.filter(l => l.returnDate).length}</strong>
+    </div>`;
+
+  openModal({
+    title: 'Book Details',
+    body,
+    width: 820,
+    footer: `<button class="btn" data-close>Close</button>
+             <button class="btn btn-primary" id="editFromDetail">Edit Book</button>`,
+    onMount: root => {
+      root.querySelector('#editFromDetail').addEventListener('click', () => {
+        closeModal();
+        openBookForm(bookById(id));
+      });
+    }
+  });
+}
+
+function openStudentForm(stu) {
+  const s = stu || {};
+  const isEdit = !!stu;
+  const depts = DEPTS.map(d => d.name);
+
+  const body = `
+    <div class="form-grid">
+      <label class="field"><span>Register Number *</span>
+        <input class="input" id="f-reg" value="${esc(s.regNo || '')}" placeholder="e.g. 26IT021"></label>
+      <label class="field"><span>Full Name *</span>
+        <input class="input" id="f-name" value="${esc(s.name || '')}"></label>
+      <label class="field"><span>Department</span>
+        <select class="select" id="f-dept">
+          ${depts.map(d => `<option ${s.dept === d ? 'selected' : ''}>${esc(d)}</option>`).join('')}
+        </select></label>
+      <label class="field"><span>Course</span>
+        <input class="input" id="f-course" value="${esc(s.course || 'B.Tech')}"></label>
+      <label class="field"><span>Year</span>
+        <select class="select" id="f-year">
+          ${[1,2,3,4].map(y => `<option value="${y}" ${s.year === y ? 'selected' : ''}>Year ${y}</option>`).join('')}
+        </select></label>
+      <label class="field"><span>Semester</span>
+        <input class="input" id="f-sem" type="number" min="1" max="8" value="${esc(s.semester || 1)}"></label>
+      <label class="field"><span>Email</span>
+        <input class="input" id="f-email" value="${esc(s.email || '')}"></label>
+      <label class="field"><span>Phone</span>
+        <input class="input" id="f-phone" value="${esc(s.phone || '')}"></label>
+      <label class="field"><span>Status</span>
+        <select class="select" id="f-status">
+          <option ${s.status === 'Active' ? 'selected' : ''}>Active</option>
+          <option ${s.status === 'Inactive' ? 'selected' : ''}>Inactive</option>
+        </select></label>
+    </div>`;
+
+  openModal({
+    title: isEdit ? 'Edit Student' : 'Add Student',
+    body,
+    footer: `<button class="btn" data-close>Cancel</button>
+             <button class="btn btn-primary" id="saveStudent">${isEdit ? 'Save Changes' : 'Add Student'}</button>`,
+    onMount: root => {
+      root.querySelector('#saveStudent').addEventListener('click', () => {
+        const v = id => (root.querySelector('#' + id)?.value || '').trim();
+        const name = v('f-name'), reg = v('f-reg');
+        if (!name || !reg) { toast('Name and register number are required', 'err'); return; }
+
+        const payload = {
+          regNo: reg, name, dept: v('f-dept'), deptCode: (DEPTS.find(d => d.name === v('f-dept')) || {}).code || 'GEN',
+          course: v('f-course'), year: Number(v('f-year')), semester: Number(v('f-sem')),
+          email: v('f-email'), phone: v('f-phone'), status: v('f-status')
+        };
+
+        if (isEdit) {
+          Object.assign(stu, payload);
+          logAction('Edit Student', 'Updated student ' + stu.regNo);
+        } else {
+          const ids = DB.students.map(x => parseInt(String(x.id).replace(/\D/g, ''), 10)).filter(n => !isNaN(n));
+          DB.students.push({
+            id: 'ST' + String((ids.length ? Math.max(...ids) : 0) + 1).padStart(3, '0'),
+            ...payload, joinedOn: iso(today())
+          });
+          logAction('Add Student', 'Registered student ' + reg + ' (' + name + ')');
+        }
+        saveDB();
+        closeModal();
+        toast(isEdit ? 'Student updated' : 'Student registered');
+        render();
+      });
+    }
+  });
+}
+
+function openFacultyForm(fac) {
+  const f = fac || {};
+  const isEdit = !!fac;
+  const depts = DEPTS.map(d => d.name);
+
+  const body = `
+    <div class="form-grid">
+      <label class="field"><span>Faculty ID *</span>
+        <input class="input" id="f-fid" value="${esc(f.facultyId || '')}" placeholder="e.g. FAC1011"></label>
+      <label class="field"><span>Full Name *</span>
+        <input class="input" id="f-name" value="${esc(f.name || '')}"></label>
+      <label class="field"><span>Designation</span>
+        <select class="select" id="f-desig">
+          ${['Professor & HOD','Professor','Associate Professor','Assistant Professor','Lecturer']
+            .map(d => `<option ${f.designation === d ? 'selected' : ''}>${d}</option>`).join('')}
+        </select></label>
+      <label class="field"><span>Department</span>
+        <select class="select" id="f-dept">
+          ${depts.map(d => `<option ${f.dept === d ? 'selected' : ''}>${esc(d)}</option>`).join('')}
+        </select></label>
+      <label class="field"><span>Email</span>
+        <input class="input" id="f-email" value="${esc(f.email || '')}"></label>
+      <label class="field"><span>Phone</span>
+        <input class="input" id="f-phone" value="${esc(f.phone || '')}"></label>
+      <label class="field"><span>Status</span>
+        <select class="select" id="f-status">
+          <option ${f.status === 'Active' ? 'selected' : ''}>Active</option>
+          <option ${f.status === 'Inactive' ? 'selected' : ''}>Inactive</option>
+        </select></label>
+    </div>`;
+
+  openModal({
+    title: isEdit ? 'Edit Faculty' : 'Add Faculty',
+    body,
+    footer: `<button class="btn" data-close>Cancel</button>
+             <button class="btn btn-primary" id="saveFaculty">${isEdit ? 'Save Changes' : 'Add Faculty'}</button>`,
+    onMount: root => {
+      root.querySelector('#saveFaculty').addEventListener('click', () => {
+        const v = id => (root.querySelector('#' + id)?.value || '').trim();
+        if (!v('f-name') || !v('f-fid')) { toast('Faculty ID and name are required', 'err'); return; }
+        const payload = {
+          facultyId: v('f-fid'), name: v('f-name'), designation: v('f-desig'),
+          dept: v('f-dept'), deptCode: (DEPTS.find(d => d.name === v('f-dept')) || {}).code || 'GEN',
+          email: v('f-email'), phone: v('f-phone'), status: v('f-status')
+        };
+        if (isEdit) {
+          Object.assign(fac, payload);
+          logAction('Edit Faculty', 'Updated faculty ' + fac.facultyId);
+        } else {
+          const ids = DB.faculty.map(x => parseInt(String(x.id).replace(/\D/g, ''), 10)).filter(n => !isNaN(n));
+          DB.faculty.push({
+            id: 'FA' + String((ids.length ? Math.max(...ids) : 0) + 1).padStart(3, '0'),
+            ...payload, joinedOn: iso(today())
+          });
+          logAction('Add Faculty', 'Added faculty ' + payload.facultyId + ' (' + payload.name + ')');
+        }
+        saveDB();
+        closeModal();
+        toast(isEdit ? 'Faculty updated' : 'Faculty added');
+        render();
+      });
+    }
+  });
+}
+
+function openMemberHistory(type, id) {
+  const m = memberById(type, id);
+  if (!m) return;
+  const loans = DB.loans.filter(l => l.memberType === type && l.memberId === id)
+    .sort((a, b) => (a.issueDate < b.issueDate ? 1 : -1));
+
+  const active = loans.filter(l => !l.returnDate);
+  const overdue = active.filter(isOverdue);
+  const fines = loans.reduce((a, l) => a + loanFine(l), 0);
+  const limit = type === 'faculty' ? DB.settings.maxBooksFaculty : DB.settings.maxBooksStudent;
+
+  const body = `
+    <div class="detail-grid">
+      <div class="dg-item"><span class="dg-label">Name</span><span class="dg-value">${esc(m.name)}</span></div>
+      <div class="dg-item"><span class="dg-label">${type === 'faculty' ? 'Faculty ID' : 'Register No.'}</span>
+        <span class="dg-value mono">${esc(m.regNo || m.facultyId)}</span></div>
+      <div class="dg-item"><span class="dg-label">Department</span><span class="dg-value">${esc(m.dept)}</span></div>
+      <div class="dg-item"><span class="dg-label">${type === 'faculty' ? 'Designation' : 'Course / Year'}</span>
+        <span class="dg-value">${type === 'faculty' ? esc(m.designation) : esc(m.course) + ' · Year ' + m.year}</span></div>
+      <div class="dg-item"><span class="dg-label">Email</span><span class="dg-value">${esc(m.email)}</span></div>
+      <div class="dg-item"><span class="dg-label">Phone</span><span class="dg-value">${esc(m.phone)}</span></div>
+      <div class="dg-item"><span class="dg-label">Membership Status</span>
+        <span class="dg-value">${statusBadge(m.status)}</span></div>
+      <div class="dg-item"><span class="dg-label">Borrowing Limit</span>
+        <span class="dg-value">${active.length} / ${limit} books</span></div>
+    </div>
+
+    <div class="section-title">Summary</div>
+    <div class="grid-3" style="margin-bottom:0">
+      <div class="card" style="margin:0"><div class="card-body">
+        <div class="stat-label">Total Loans</div>
+        <div style="font-size:21px;font-weight:800">${loans.length}</div></div></div>
+      <div class="card" style="margin:0"><div class="card-body">
+        <div class="stat-label">Currently Borrowed</div>
+        <div style="font-size:21px;font-weight:800;color:#b45309">${active.length}</div></div></div>
+      <div class="card" style="margin:0"><div class="card-body">
+        <div class="stat-label">Overdue</div>
+        <div style="font-size:21px;font-weight:800;color:${overdue.length ? '#b91c1c' : '#15803d'}">${overdue.length}</div></div></div>
+    </div>
+
+    <div class="section-title">Borrowing History</div>
+    ${loans.length ? `
+      <div class="table-wrap" style="max-height:300px;overflow-y:auto"><table>
+        <thead><tr><th>Loan</th><th>Book</th><th>Issued</th><th>Due</th><th>Returned</th><th>Status</th><th class="right">Fine</th></tr></thead>
+        <tbody>${loans.map(l => {
+          const b = bookById(l.bookId);
+          return `<tr>
+            <td class="mono">${esc(l.id)}</td>
+            <td>${esc(b ? b.title : '—')}</td>
+            <td>${fmtDate(l.issueDate)}</td>
+            <td>${fmtDate(l.dueDate)}</td>
+            <td>${l.returnDate ? fmtDate(l.returnDate) : '<span class="soft">—</span>'}</td>
+            <td>${statusBadge(isOverdue(l) ? 'overdue' : l.status)}</td>
+            <td class="right">${loanFine(l) ? money(loanFine(l)) : '<span class="soft">—</span>'}</td>
+          </tr>`;
+        }).join('')}</tbody>
+      </table></div>` : `<div class="empty sm">No borrowing history recorded</div>`}
+
+    ${fines > 0 ? `<div class="hint" style="border-color:#fecaca;background:#fef2f2;color:#b91c1c;margin-top:14px">
+      Total fines associated with this member: <strong>${money(fines)}</strong></div>` : ''}`;
+
+  openModal({ title: 'Borrowing History', body, width: 860, footer: `<button class="btn" data-close>Close</button>` });
+}
+
+function openReservationForm() {
+  const booksWithCopies = DB.books.slice().sort((a, b) => a.title.localeCompare(b.title));
+  const members = [
+    ...DB.students.filter(s => s.status === 'Active').map(s => ({ type:'student', id:s.id, label:s.name + ' — ' + s.regNo })),
+    ...DB.faculty.filter(f => f.status === 'Active').map(f => ({ type:'faculty', id:f.id, label:f.name + ' — ' + f.facultyId }))
+  ];
+
+  const body = `
+    <div class="form-grid">
+      <label class="field full"><span>Book *</span>
+        <select class="select" id="f-book">
+          <option value="">Select a book…</option>
+          ${booksWithCopies.map(b => `<option value="${b.id}">${esc(b.title)} — ${availableCopies(b.id)}/${totalCopies(b.id)} available</option>`).join('')}
+        </select></label>
+      <label class="field full"><span>Member *</span>
+        <select class="select" id="f-member">
+          <option value="">Select a member…</option>
+          ${members.map(m => `<option value="${m.type}|${m.id}">${esc(m.label)}</option>`).join('')}
+        </select></label>
+    </div>
+    <div class="hint">Reserved copies are held for ${DB.settings.reservationHoldDays} days once they become available.</div>`;
+
+  openModal({
+    title: 'New Reservation',
+    body,
+    footer: `<button class="btn" data-close>Cancel</button>
+             <button class="btn btn-primary" id="saveResv">Create Reservation</button>`,
+    onMount: root => {
+      root.querySelector('#saveResv').addEventListener('click', () => {
+        const bookId = root.querySelector('#f-book').value;
+        const mem = root.querySelector('#f-member').value;
+        if (!bookId || !mem) { toast('Select both a book and a member', 'err'); return; }
+        const [type, id] = mem.split('|');
+        const ids = DB.reservations.map(r => parseInt(String(r.id).replace(/\D/g, ''), 10)).filter(n => !isNaN(n));
+        const rid = 'RS' + String((ids.length ? Math.max(...ids) : 0) + 1).padStart(4, '0');
+        DB.reservations.unshift({
+          id: rid, bookId, memberType: type, memberId: id,
+          reservedOn: iso(today()), status: 'Pending'
+        });
+        logAction('Reservation', 'Created reservation ' + rid);
+        saveDB();
+        closeModal();
+        toast('Reservation ' + rid + ' created');
+        render();
+      });
+    }
+  });
+}
+
+function openUserForm() {
+  const body = `
+    <div class="form-grid">
+      <label class="field"><span>Full Name *</span><input class="input" id="f-name"></label>
+      <label class="field"><span>Username *</span><input class="input" id="f-username"></label>
+      <label class="field"><span>Email</span><input class="input" id="f-email"></label>
+      <label class="field"><span>Role</span>
+        <select class="select" id="f-role">
+          <option>Administrator</option><option>Librarian</option>
+          <option>Faculty</option><option>Student</option>
+        </select></label>
+      <label class="field"><span>Status</span>
+        <select class="select" id="f-status"><option>Active</option><option>Inactive</option></select></label>
+    </div>
+    <div class="hint">In the production application, passwords would be hashed with bcrypt and stored securely.</div>`;
+
+  openModal({
+    title: 'Add User',
+    body,
+    footer: `<button class="btn" data-close>Cancel</button>
+             <button class="btn btn-primary" id="saveUser">Create User</button>`,
+    onMount: root => {
+      root.querySelector('#saveUser').addEventListener('click', () => {
+        const v = id => (root.querySelector('#' + id)?.value || '').trim();
+        if (!v('f-name') || !v('f-username')) { toast('Name and username are required', 'err'); return; }
+        const ids = DB.users.map(u => parseInt(String(u.id).replace(/\D/g, ''), 10)).filter(n => !isNaN(n));
+        DB.users.push({
+          id: 'U' + String((ids.length ? Math.max(...ids) : 0) + 1).padStart(3, '0'),
+          name: v('f-name'), username: v('f-username'), email: v('f-email'),
+          role: v('f-role'), status: v('f-status'), lastLogin: iso(today())
+        });
+        logAction('User Management', 'Created account ' + v('f-username') + ' with role ' + v('f-role'));
+        saveDB();
+        closeModal();
+        toast('User account created');
+        render();
+      });
+    }
+  });
+}
+
+/* ==========================================================================
+   13. GLOBAL EVENT DELEGATION
+   ========================================================================== */
+document.addEventListener('click', e => {
+
+  /* sidebar nav */
+  const nav = e.target.closest('[data-go]');
+  if (nav) { go(nav.dataset.go); return; }
+
+  /* pagination */
+  const pg = e.target.closest('[data-gopage]');
+  if (pg) { setPage(pg.dataset.key, Number(pg.dataset.gopage)); return; }
+
+  /* issue: pick member */
+  const pm = e.target.closest('[data-pick-member]');
+  if (pm) {
+    ISS.member = pm.dataset.pickMember;
+    issMemberCard();
+    issSummary();
+    $$('#issMemberRes .result-item').forEach(x => x.style.background = '');
+    pm.style.background = '#f3f6fb';
+    pm.style.borderColor = '#244c8f';
+    return;
+  }
+
+  /* issue: pick book */
+  const pb = e.target.closest('[data-pick-book]');
+  if (pb) {
+    ISS.book = pb.dataset.pickBook;
+    ISS.copy = null;
+    issBookCard();
+    issSummary();
+    $$('#issBookRes .result-item').forEach(x => x.style.background = '');
+    pb.style.background = '#f3f6fb';
+    pb.style.borderColor = '#244c8f';
+    return;
+  }
+
+  /* search centre tabs */
+  const stab = e.target.closest('[data-srch-tab]');
+  if (stab) { UI.search.tab = stab.dataset.srchTab; render(); return; }
+
+  /* generic actions */
+  const act = e.target.closest('[data-act]');
+  if (act) {
+    const fn = ACTIONS[act.dataset.act];
+    if (fn) { fn(act.dataset.id, act); return; }
+  }
+});
+
+/* ==========================================================================
+   14. BOOTSTRAP
+   ========================================================================== */
+window.addEventListener('hashchange', render);
+
+document.addEventListener('DOMContentLoaded', () => {
+  loadDB();
+  renderNav();
+
+  /* mobile sidebar toggle */
+  $('#menuBtn').addEventListener('click', () => {
+    $('#sidebar').classList.toggle('open');
+  });
+  document.addEventListener('click', e => {
+    const sb = $('#sidebar');
+    if (sb.classList.contains('open') && !e.target.closest('#sidebar') && !e.target.closest('#menuBtn')) {
+      sb.classList.remove('open');
+    }
+  });
+
+  /* global search */
+  const gs = $('#globalSearch');
+  gs.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && gs.value.trim()) {
+      UI.search.q = gs.value.trim();
+      UI.search.tab = 'books';
+      go('search');
+      gs.value = '';
+    }
+  });
+
+  /* ESC closes modal */
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeModal();
+  });
+
+  if (!location.hash) location.hash = '#/dashboard';
+  render();
+
+  /* redraw chart on resize */
+  let rt;
+  window.addEventListener('resize', () => {
+    clearTimeout(rt);
+    rt = setTimeout(() => {
+      const c = $('#chart');
+      if (c && PAGES[parseHash().route]?.init === initDashboard) initDashboard();
+    }, 200);
+  });
+});
+</script>
+<script>
+/* ===== Single-administrator access gate ===== */
+(() => {
+  const K = 'lib_admin_v1', S = 'lib_session_v1', L = 'lib_lock_v1', IDLE = 30 * 60 * 1000;
+  const enc = new TextEncoder(), $a = s => document.querySelector(s);
+  const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b)));
+  const unb = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const rd = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+  const wr = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+  const hash = async (pw, salt) => {
+    const k = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
+    return b64(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: 210000, hash: 'SHA-256' }, k, 256));
+  };
+  const same = (a, b) => { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; };
+  const mkSalt = () => crypto.getRandomValues(new Uint8Array(16));
+  const mkKey = () => { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', r = crypto.getRandomValues(new Uint8Array(16));
+    return [0,4,8,12].map(i => [...r.slice(i, i + 4)].map(x => a[x % a.length]).join('')).join('-'); };
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const IC = '<svg class="i" viewBox="0 0 24 24">';
+  const strength = p => [p.length >= 10, /[a-z]/.test(p) && /[A-Z]/.test(p), /\d/.test(p), /[^A-Za-z0-9]/.test(p), p.length >= 14].filter(Boolean).length;
+  let idleT, viewing = '', pendingKey = '';
+
+  const shell = inner => `
+    <div class="au-side">
+      <div class="au-brand"><div class="au-logo">${IC}<path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2V5z"/><path d="M4 19a2 2 0 012-2h13"/></svg></div>Athenaeum</div>
+      <div class="au-hero"><h2>Library administration, kept in order.</h2>
+        <p>Catalogue, circulation, members and reports in one place, with a single authorised administrator.</p></div>
+      <div class="au-meta"><span>${IC}<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>Restricted access</span>
+        <span>${IC}<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/></svg>Salted &amp; hashed credentials</span></div>
+    </div>
+    <div class="au-main"><div class="au-box">${inner}</div></div>`;
+
+  const pwField = (id, label, auto) => `<label class="field"><span>${label}</span>
+    <div class="au-pw"><input class="input" id="${id}" type="password" autocomplete="${auto}"><button type="button" data-au="toggle" data-t="${id}">Show</button></div></label>`;
+
+  const views = {
+    setup: () => shell(`<h1>Create administrator account</h1>
+      <p>This system allows one person only. Set up the account now; no further accounts can be created afterwards.</p>
+      <form class="au-form" data-form="setup" autocomplete="off">
+        <div class="au-err" id="auErr" role="alert"></div>
+        <label class="field"><span>Full name</span><input class="input" id="auName" autocomplete="name"></label>
+        <label class="field"><span>Username</span><input class="input" id="auUser" autocomplete="username"></label>
+        <div>${pwField('auPw', 'Password', 'new-password')}<div class="au-meter"><i id="auMeter"></i></div>
+          <small class="muted" style="font-size:12px">At least 10 characters; mix upper/lower case, numbers and symbols.</small></div>
+        ${pwField('auPw2', 'Confirm password', 'new-password')}
+        <button class="btn btn-primary au-go" id="auBtn">Create account</button></form>`),
+    key: () => shell(`<h1>Save your recovery key</h1>
+      <p>If you forget your password, this key is the only way to reset it. It is shown once. Store it somewhere safe and offline.</p>
+      <div class="au-form"><div class="au-keybox" id="auKey">${esc(pendingKey)}</div>
+        <button class="btn au-go" data-au="copy">Copy key</button>
+        <label class="au-check"><input type="checkbox" id="auOk"> I have stored my recovery key safely.</label>
+        <button class="btn btn-primary au-go" id="auBtn" data-au="enter" disabled>Continue to dashboard</button></div>`),
+    login: () => { const a = rd(K); return shell(`<h1>Welcome back${a ? ', ' + esc(a.name.split(' ')[0]) : ''}</h1>
+      <p>Sign in to manage the library.</p>
+      <form class="au-form" data-form="login">
+        <div class="au-err" id="auErr" role="alert"></div>
+        <label class="field"><span>Username</span><input class="input" id="auUser" autocomplete="username" autofocus></label>
+        ${pwField('auPw', 'Password', 'current-password')}
+        <button class="btn btn-primary au-go" id="auBtn">Sign in</button>
+        <div class="au-row"><button type="button" class="au-link" data-au="recover">Forgot password?</button></div></form>
+      <div class="au-foot">Authorised staff only. Activity may be logged.</div>`); },
+    recover: () => shell(`<h1>Reset password</h1><p>Enter the recovery key you saved when the account was created.</p>
+      <form class="au-form" data-form="recover" autocomplete="off">
+        <div class="au-err" id="auErr" role="alert"></div>
+        <label class="field"><span>Recovery key</span><input class="input mono" id="auRk" placeholder="XXXX-XXXX-XXXX-XXXX"></label>
+        <div>${pwField('auPw', 'New password', 'new-password')}<div class="au-meter"><i id="auMeter"></i></div></div>
+        ${pwField('auPw2', 'Confirm new password', 'new-password')}
+        <button class="btn btn-primary au-go" id="auBtn">Reset password</button>
+        <div class="au-row"><button type="button" class="au-link" data-au="back">Back to sign in</button></div></form>`)
+  };
+
+  const show = v => { viewing = v; $a('#auth').innerHTML = views[v](); document.body.classList.add('locked');
+    const f = $a('#auth input:not([type=checkbox])'); if (f) setTimeout(() => f.focus(), 30); };
+  const err = m => { const e = $a('#auErr'); if (e) { e.textContent = m; e.classList.add('show'); } };
+  const busy = (on, t) => { const b = $a('#auBtn'); if (b && b.dataset.au !== 'enter') { b.disabled = on; if (t) b.textContent = on ? 'Please wait…' : t; } };
+
+  function startSession() {
+    sessionStorage.setItem(S, b64(crypto.getRandomValues(new Uint8Array(16))));
+    document.body.classList.remove('locked'); $a('#auth').innerHTML = '';
+    const a = rd(K), ini = a.name.split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
+    document.querySelectorAll('.sf-name,.uc-name').forEach(e => e.textContent = a.name);
+    document.querySelectorAll('.avatar').forEach(e => e.textContent = ini);
+    bump(); window.scrollTo(0, 0);
+  }
+  function lock(msg) {
+    sessionStorage.removeItem(S); clearTimeout(idleT); show('login'); if (msg) err(msg);
+  }
+  function bump() { clearTimeout(idleT); idleT = setTimeout(() => lock('You were signed out after 30 minutes of inactivity.'), IDLE); }
+  ['click', 'keydown', 'mousemove', 'touchstart'].forEach(ev => document.addEventListener(ev, () => { if (sessionStorage.getItem(S)) bump(); }, { passive: true }));
+
+  const lockLeft = () => { const l = rd(L); return l && l.until > Date.now() ? Math.ceil((l.until - Date.now()) / 1000) : 0; };
+  const fail = () => { const l = rd(L) || { n: 0 }; l.n++; if (l.n >= 5) l.until = Date.now() + Math.min(900, 30 * 2 ** (l.n - 5)) * 1000; wr(L, l); };
+
+  async function doSetup() {
+    const name = $a('#auName').value.trim(), user = $a('#auUser').value.trim(), p = $a('#auPw').value, p2 = $a('#auPw2').value;
+    if (!name || !user) return err('Enter your name and a username.');
+    if (!/^[\w.@-]{3,}$/.test(user)) return err('Username needs 3+ characters (letters, numbers, . _ - @).');
+    if (strength(p) < 3 || p.length < 10) return err('Password is too weak. Use 10+ characters with a mix of types.');
+    if (p !== p2) return err('Passwords do not match.');
+    if (rd(K)) return err('An administrator already exists.');
+    busy(true); const s = mkSalt(), rk = mkKey(), rs = mkSalt();
+    wr(K, { name, user: user.toLowerCase(), salt: b64(s), h: await hash(p, s), rsalt: b64(rs), rh: await hash(rk, rs), created: Date.now() });
+    pendingKey = rk; show('key');
+  }
+  async function doLogin() {
+    const w = lockLeft(); if (w) return err(`Too many attempts. Try again in ${w}s.`);
+    const a = rd(K), u = $a('#auUser').value.trim().toLowerCase(), p = $a('#auPw').value;
+    if (!u || !p) return err('Enter your username and password.');
+    busy(true); const h = a ? await hash(p, unb(a.salt)) : '';
+    if (a && u === a.user && same(h, a.h)) { localStorage.removeItem(L); return startSession(); }
+    fail(); busy(false, 'Sign in'); const left = lockLeft();
+    err(left ? `Too many attempts. Locked for ${left}s.` : 'Incorrect username or password.'); $a('#auPw').value = ''; $a('#auPw').focus();
+  }
+  async function doRecover() {
+    const a = rd(K), k = $a('#auRk').value.trim().toUpperCase(), p = $a('#auPw').value, p2 = $a('#auPw2').value;
+    const w = lockLeft(); if (w) return err(`Too many attempts. Try again in ${w}s.`);
+    if (strength(p) < 3 || p.length < 10) return err('New password is too weak. Use 10+ characters with a mix of types.');
+    if (p !== p2) return err('Passwords do not match.');
+    busy(true); if (!same(await hash(k, unb(a.rsalt)), a.rh)) { fail(); busy(false, 'Reset password'); return err('That recovery key is not valid.'); }
+    const s = mkSalt(), rk = mkKey(), rs = mkSalt();
+    Object.assign(a, { salt: b64(s), h: await hash(p, s), rsalt: b64(rs), rh: await hash(rk, rs) }); wr(K, a);
+    localStorage.removeItem(L); pendingKey = rk; show('key');
+  }
+
+  document.addEventListener('submit', e => {
+    const f = e.target.closest('[data-form]'); if (!f) return; e.preventDefault();
+    ({ setup: doSetup, login: doLogin, recover: doRecover })[f.dataset.form]().catch(() => { busy(false); err('Something went wrong. Please try again.'); });
+  });
+  document.addEventListener('click', async e => {
+    const t = e.target.closest('[data-au]'); if (t) {
+      const a = t.dataset.au;
+      if (a === 'toggle') { const i = $a('#' + t.dataset.t); const show_ = i.type === 'password'; i.type = show_ ? 'text' : 'password'; t.textContent = show_ ? 'Hide' : 'Show'; }
+      if (a === 'recover') show('recover'); if (a === 'back') show('login');
+      if (a === 'copy') { try { await navigator.clipboard.writeText(pendingKey); t.textContent = 'Copied ✓'; } catch { t.textContent = 'Select the key and copy manually'; } }
+      if (a === 'enter') { pendingKey = ''; startSession(); }
+    }
+    if (e.target.closest('#logoutBtn')) lock();
+  });
+  document.addEventListener('input', e => {
+    if (e.target.id === 'auOk') $a('#auBtn').disabled = !e.target.checked;
+    if (e.target.id === 'auPw' && $a('#auMeter')) { const s = strength(e.target.value), m = $a('#auMeter');
+      m.style.width = s * 20 + '%'; m.style.background = s < 3 ? '#d92d20' : s < 4 ? '#f79009' : '#12b76a'; }
+  });
+
+  const init = () => {
+    if (!window.crypto || !crypto.subtle) { document.body.classList.add('locked'); $a('#auth').innerHTML = shell('<h1>Secure context required</h1><p>Open this file through https:// or from your local files in a modern browser to enable sign-in.</p>'); return; }
+    if (rd(K) && sessionStorage.getItem(S)) { startSession(); return; }
+    show(rd(K) ? 'login' : 'setup');
+  };
+  document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', init) : init();
+})();
+</script>
+<script>document.getElementById("logoutBtn").addEventListener("click",function(){sessionStorage.removeItem("ath_auth");location.replace("login.html")});</script>
+</body>
+</html>
